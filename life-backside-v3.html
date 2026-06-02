@@ -1,0 +1,3364 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>生活的背面</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&display=swap');
+
+    :root {
+      --bg: #0d1612;
+      --paper: #e8d5b0;
+      --paper-light: #f3e8d0;
+      --ink: #2a2118;
+      --ink-soft: #3a2f22;
+      --gold: #c99044;
+      --gold-bright: #e2a85a;
+      --gold-dim: rgba(201,144,68,.35);
+      --red: #9d463a;
+      --green-deep: #1a2e23;
+      --green-accent: #4a6b52;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Noto Serif SC", "Songti SC", Georgia, serif;
+      overflow: hidden;
+    }
+
+    /* ===== 全局舞台 ===== */
+    .stage {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .8s ease;
+    }
+
+    .scene.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* ===== 场景一：主菜单 ===== */
+    .scene-menu {
+      background: url("assets/ui-kit/scene-main-menu.png") center/cover no-repeat;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 12vh;
+    }
+
+    .menu-cta {
+      pointer-events: auto;
+      padding: 14px 36px;
+      background: rgba(201,144,68,.18);
+      border: 1.5px solid var(--gold);
+      color: var(--gold-bright);
+      font: 600 18px/1 "Noto Serif SC", serif;
+      letter-spacing: 4px;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      box-shadow: 0 0 20px rgba(201,144,68,.25), inset 0 0 12px rgba(201,144,68,.15);
+      animation: cta-pulse 2.4s ease-in-out infinite;
+      transition: transform .2s ease, background .2s ease;
+    }
+
+    .menu-cta:hover {
+      transform: translateY(-2px) scale(1.03);
+      background: rgba(201,144,68,.3);
+    }
+
+    @keyframes cta-pulse {
+      0%, 100% { box-shadow: 0 0 20px rgba(201,144,68,.25), inset 0 0 12px rgba(201,144,68,.15); }
+      50% { box-shadow: 0 0 36px rgba(201,144,68,.5), inset 0 0 20px rgba(201,144,68,.3); }
+    }
+
+    .menu-hint {
+      margin-top: 16px;
+      color: rgba(232,213,176,.45);
+      font: 13px/1.6 "Hiragino Sans GB", "PingFang SC", sans-serif;
+      letter-spacing: 2px;
+    }
+
+    .menu-prologue {
+      width: min(560px, calc(100vw - 48px));
+      margin-bottom: 26px;
+      padding: 0 22px;
+      background: transparent;
+      color: rgba(232,213,176,.72);
+      font: 14px/1.9 "Hiragino Sans GB", "PingFang SC", sans-serif;
+      text-align: center;
+      text-shadow: 0 2px 10px rgba(0,0,0,.75);
+      position: relative;
+      z-index: 1;
+    }
+
+    .menu-prologue strong {
+      color: var(--gold-bright);
+      font-weight: 600;
+    }
+
+    .sound-toggle {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 300;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(201,144,68,.55);
+      background: rgba(13,22,18,.62);
+      color: rgba(232,213,176,.82);
+      font: 17px/1 "Hiragino Sans GB", "PingFang SC", sans-serif;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      box-shadow: 0 0 18px rgba(0,0,0,.32), inset 0 0 10px rgba(201,144,68,.12);
+      transition: transform .2s ease, color .2s ease, border-color .2s ease, opacity .2s ease;
+    }
+
+    .sound-toggle:hover {
+      transform: translateY(-1px);
+      color: var(--gold-bright);
+      border-color: var(--gold);
+    }
+
+    .sound-toggle.is-muted {
+      opacity: .58;
+      color: rgba(232,213,176,.48);
+    }
+
+    /* ===== 场景二：过渡 ===== */
+    .scene-transition {
+      background: url("assets/ui-kit/scene-transition-white.png") center/cover no-repeat;
+    }
+
+    .scene-transition::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(255,250,235,.6), transparent 70%);
+      animation: flash 1.6s ease;
+    }
+
+    @keyframes flash {
+      0% { opacity: 0; }
+      30% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    /* ===== 场景三：手机界面 ===== */
+    .scene-phone {
+      background:
+        radial-gradient(ellipse at center, rgba(74,107,82,.18), transparent 70%),
+        url("assets/life-backside-texture-lacquer.png") center/cover;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+    }
+
+    .investigation-layout {
+      width: min(1180px, 96vw);
+      height: min(820px, 94vh);
+      display: grid;
+      grid-template-columns: minmax(340px, 420px) minmax(420px, 1fr);
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .phone-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      border: 3px solid #1a1a1a;
+      border-radius: 28px;
+      box-shadow:
+        0 0 0 1px rgba(201,144,68,.3),
+        0 30px 90px rgba(0,0,0,.6),
+        inset 0 0 30px rgba(0,0,0,.4);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .crack-overlay {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 130px;
+      height: 130px;
+      pointer-events: none;
+      z-index: 100;
+      opacity: .55;
+      background:
+        linear-gradient(135deg, transparent 40%, rgba(255,255,255,.1) 41%, transparent 42%),
+        linear-gradient(120deg, transparent 35%, rgba(255,255,255,.07) 36%, transparent 37%),
+        linear-gradient(150deg, transparent 45%, rgba(255,255,255,.06) 46%, transparent 47%);
+    }
+
+    .topbar {
+      height: 52px;
+      background: rgba(15,28,22,.96);
+      border-bottom: 1px solid rgba(201,144,68,.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .topbar-title {
+      color: var(--paper);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 3px;
+    }
+
+    .topbar-progress {
+      display: flex;
+      gap: 6px;
+    }
+
+    .progress-dot {
+      width: 22px;
+      height: 22px;
+      background: url("assets/ui-kit/progress-dot-unsolved.png") center/contain no-repeat;
+      transition: opacity .3s ease;
+      opacity: .65;
+    }
+
+    .progress-dot.solved {
+      background-image: url("assets/ui-kit/progress-dot-solved.png");
+      opacity: 1;
+      filter: drop-shadow(0 0 6px rgba(201,144,68,.6));
+    }
+
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 16px;
+      background: linear-gradient(180deg, rgba(20,32,25,.96), rgba(13,22,18,.96));
+      scrollbar-width: thin;
+      scrollbar-color: var(--gold-dim) transparent;
+    }
+
+    .content::-webkit-scrollbar { width: 4px; }
+    .content::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 2px; }
+
+    .tab-bar {
+      height: 70px;
+      background: rgba(15,28,22,.96);
+      border-top: 1px solid rgba(201,144,68,.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      flex-shrink: 0;
+      z-index: 10;
+    }
+
+    .tab-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      color: rgba(232,213,176,.4);
+      font: 11px/1 "Noto Serif SC", serif;
+      transition: color .2s ease, transform .2s ease;
+    }
+
+    .tab-btn.active {
+      color: var(--gold);
+      transform: translateY(-2px);
+    }
+
+    .tab-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background-size: 116% 116%;
+      background-position: center;
+      background-repeat: no-repeat;
+      filter: grayscale(.25) brightness(.78);
+      transition: filter .2s ease, transform .2s ease, box-shadow .2s ease;
+    }
+
+    .tab-btn[data-tab="chat"] .tab-icon { background-image: url("assets/ui-kit/tab-chat.png"); }
+    .tab-btn[data-tab="album"] .tab-icon { background-image: url("assets/ui-kit/tab-photos.png"); }
+    .tab-btn[data-tab="bill"] .tab-icon { background-image: url("assets/ui-kit/tab-bills.png"); }
+    .tab-btn[data-tab="memo"] .tab-icon { background-image: url("assets/ui-kit/tab-notes.png"); }
+
+    .tab-btn:hover .tab-icon { filter: grayscale(0) brightness(.9); }
+
+    .tab-btn.active .tab-icon {
+      filter: grayscale(0) brightness(1.05);
+      transform: scale(1.06);
+      box-shadow: 0 0 12px rgba(201,144,68,.45);
+    }
+
+    .tab-page { display: none; }
+    .tab-page.active { display: block; }
+
+    /* ===== 聊天列表（复古风） ===== */
+    .chat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chat-thread {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      background: rgba(232,213,176,.07);
+      border: 1px solid rgba(201,144,68,.18);
+      cursor: pointer;
+      transition: background .2s ease, border-color .2s ease, transform .15s ease;
+    }
+
+    .chat-thread:hover {
+      background: rgba(232,213,176,.13);
+      border-color: rgba(201,144,68,.35);
+      transform: translateX(2px);
+    }
+
+    .chat-thread.read {
+      background: rgba(232,213,176,.11);
+      border-color: rgba(201,144,68,.34);
+      box-shadow: inset 0 0 18px rgba(201,144,68,.05);
+    }
+
+    .chat-avatar {
+      flex-shrink: 0;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 38% 32%, rgba(232,213,176,.92), rgba(212,188,142,.95)),
+        url("assets/life-backside-texture-paper.png") center/cover;
+      background-blend-mode: multiply;
+      border: 2.5px solid var(--gold);
+      box-shadow:
+        inset 0 0 0 1.5px rgba(74,107,82,.6),
+        inset 0 0 12px rgba(74,50,30,.25),
+        0 1px 4px rgba(0,0,0,.4);
+      color: #5a3a1a;
+      font: 600 17px/1 "Noto Serif SC", serif;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .chat-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .chat-thread-main { flex: 1; min-width: 0; }
+
+    .chat-thread-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 4px;
+    }
+
+    .chat-thread-name {
+      color: var(--paper);
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .chat-thread-time {
+      color: rgba(232,213,176,.4);
+      font-size: 11px;
+      flex-shrink: 0;
+      margin-left: 8px;
+      font-family: "Hiragino Sans GB", "PingFang SC", sans-serif;
+    }
+
+    .chat-thread-preview {
+      color: rgba(232,213,176,.5);
+      font-size: 13px;
+      line-height: 1.4;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      font-family: "Hiragino Sans GB", "PingFang SC", sans-serif;
+    }
+
+    /* ===== 聊天气泡（旧纸） ===== */
+    .chat-messages {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg {
+      max-width: 78%;
+      min-height: 52px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #3a2f22;
+      font-family: "Hiragino Sans GB", "PingFang SC", sans-serif;
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+    }
+
+    .msg.other {
+      align-self: flex-start;
+      padding: 16px 20px 18px 34px;
+      background-image: url("assets/ui-kit/chat-bubble-left.png");
+    }
+
+    .msg.self {
+      align-self: flex-end;
+      padding: 16px 34px 18px 20px;
+      background-image: url("assets/ui-kit/chat-bubble-right.png");
+    }
+
+    .msg.system {
+      align-self: center;
+      background: none;
+      color: rgba(232,213,176,.4);
+      font-size: 12px;
+      padding: 4px 0;
+      min-height: 0;
+    }
+
+    .msg.screenshot-msg {
+      max-width: 94%;
+      min-height: 0;
+      padding: 0;
+      background: none;
+      align-self: center;
+    }
+
+    .msg-sender {
+      display: block;
+      font-size: 11px;
+      color: #8a6a3a;
+      margin-bottom: 3px;
+    }
+
+    .forwarded-shot {
+      width: min(540px, 100%);
+      background: #f5f5f5;
+      border: 1px solid rgba(45,45,45,.12);
+      box-shadow: 0 2px 8px rgba(0,0,0,.14);
+      color: #222;
+      overflow: hidden;
+    }
+
+    .forwarded-shot-bar {
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ededed;
+      border-bottom: 1px solid rgba(0,0,0,.08);
+      color: #333;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .forwarded-shot-body {
+      padding: 10px 9px 12px;
+      background: #f7f7f7;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .shot-line {
+      display: flex;
+      gap: 6px;
+      align-items: flex-start;
+    }
+
+    .shot-line.self {
+      flex-direction: row-reverse;
+    }
+
+    .shot-avatar {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      border-radius: 4px;
+      background: #b9c3af;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .shot-bubble {
+      max-width: 380px;
+      padding: 6px 8px;
+      background: #fff;
+      border-radius: 3px;
+      color: #222;
+      font-size: 12px;
+      line-height: 1.45;
+      box-shadow: 0 1px 2px rgba(0,0,0,.06);
+    }
+
+    .shot-line.self .shot-bubble {
+      background: #a9e87c;
+    }
+
+    /* ===== 相册 ===== */
+    .album-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .album-item {
+      aspect-ratio: 1;
+      background: rgba(232,213,176,.06);
+      border: 1px solid rgba(201,144,68,.18);
+      cursor: pointer;
+      overflow: hidden;
+      position: relative;
+      transition: border-color .2s ease;
+    }
+
+    .album-item:hover { border-color: rgba(201,144,68,.4); }
+
+    .album-item.viewed::after {
+      content: "✓";
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 22px;
+      height: 22px;
+      background: var(--gold);
+      color: #fff;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      z-index: 2;
+    }
+
+    .album-thumb {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: brightness(.92) saturate(.95);
+      transition: filter .2s ease, transform .3s ease;
+    }
+
+    .album-item:hover .album-thumb {
+      filter: brightness(1) saturate(1);
+      transform: scale(1.04);
+    }
+
+    .album-moment-badge {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      padding: 2px 7px;
+      background: rgba(74,107,82,.92);
+      color: #f3e8d0;
+      font: 10px/1.4 "Hiragino Sans GB", "PingFang SC", sans-serif;
+      border-radius: 2px;
+      z-index: 2;
+    }
+
+    .album-meta {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 6px 8px;
+      background: rgba(15,28,22,.78);
+      color: rgba(232,213,176,.6);
+      font: 10px/1.3 "Hiragino Sans GB", "PingFang SC", sans-serif;
+      z-index: 2;
+    }
+
+    .photo-full {
+      width: 100%;
+      border: 1px solid rgba(201,144,68,.2);
+      display: block;
+    }
+
+    /* ===== 账单 ===== */
+    .bill-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bill-card {
+      background: rgba(232,213,176,.08);
+      border: 1px solid rgba(201,144,68,.18);
+      padding: 14px;
+      cursor: pointer;
+      transition: background .2s ease;
+    }
+
+    .bill-card:hover { background: rgba(232,213,176,.14); }
+    .bill-card.viewed {
+      border-color: rgba(201,144,68,.34);
+      box-shadow: inset 0 0 18px rgba(201,144,68,.05);
+    }
+
+    .bill-type {
+      font: 11px/1 "Hiragino Sans GB", "PingFang SC", sans-serif;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+
+    .bill-amount {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--paper);
+      margin-bottom: 4px;
+    }
+
+    .bill-amount.income { color: #95c46e; }
+    .bill-amount.expense { color: var(--red); }
+
+    .bill-detail-text {
+      color: rgba(232,213,176,.6);
+      font-size: 13px;
+      line-height: 1.6;
+      font-family: "Hiragino Sans GB", "PingFang SC", sans-serif;
+    }
+
+    .bill-shot {
+      width: 100%;
+      display: block;
+      margin: 10px 0 12px;
+      border: 1px solid rgba(201,144,68,.22);
+      box-shadow: 0 8px 22px rgba(0,0,0,.28);
+      filter: brightness(.94) saturate(.92);
+    }
+
+    .bill-balance {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(201,144,68,.12);
+      color: rgba(232,213,176,.45);
+      font-size: 12px;
+      font-family: "Hiragino Sans GB", "PingFang SC", sans-serif;
+    }
+
+    /* ===== 备忘录 ===== */
+    .memo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .memo-card {
+      background: rgba(243,232,208,.1);
+      border: 1px solid rgba(201,144,68,.18);
+      padding: 14px;
+      cursor: pointer;
+      transition: background .2s ease;
+    }
+
+    .memo-card:hover { background: rgba(243,232,208,.16); }
+    .memo-card.viewed {
+      border-color: rgba(201,144,68,.34);
+      box-shadow: inset 0 0 18px rgba(201,144,68,.05);
+    }
+
+    .memo-title {
+      color: var(--paper);
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .memo-preview {
+      color: rgba(232,213,176,.5);
+      font-size: 13px;
+      line-height: 1.6;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      font-family: "Hiragino Sans GB", "PingFang SC", sans-serif;
+    }
+
+    .memo-body {
+      color: rgba(232,213,176,.85);
+      font-size: 15px;
+      line-height: 1.9;
+      white-space: pre-wrap;
+      font-family: "Hiragino Sans GB", "PingFang SC", sans-serif;
+    }
+
+    .memo-shot {
+      width: 100%;
+      display: block;
+      margin-bottom: 14px;
+      border: 1px solid rgba(201,144,68,.22);
+      box-shadow: 0 8px 22px rgba(0,0,0,.28);
+      filter: brightness(.95) saturate(.92);
+    }
+
+    .memo-deleted { text-decoration: line-through; color: rgba(232,213,176,.3); }
+    .memo-small { font-size: 13px; color: rgba(232,213,176,.55); }
+
+    /* ===== 朋友圈 ===== */
+    .moment-post {
+      background: rgba(232,213,176,.08);
+      border: 1px solid rgba(201,144,68,.18);
+      padding: 14px;
+    }
+
+    .moment-author {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .moment-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 4px;
+      background: var(--green-accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #f3e8d0;
+      font: 600 14px/1 "Noto Serif SC", serif;
+    }
+
+    .moment-name { color: var(--gold); font-size: 14px; font-weight: 600; }
+
+    .moment-text {
+      color: rgba(232,213,176,.88);
+      font-size: 14px;
+      line-height: 1.7;
+      margin-bottom: 10px;
+      font-family: "Hiragino Sans GB", "PingFang SC", sans-serif;
+    }
+
+    .moment-image {
+      width: 100%;
+      border: 1px solid rgba(201,144,68,.1);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .moment-stats {
+      color: rgba(232,213,176,.4);
+      font: 12px/1 "Hiragino Sans GB", "PingFang SC", sans-serif;
+      margin-bottom: 10px;
+    }
+
+    .moment-comments {
+      border-top: 1px solid rgba(201,144,68,.12);
+      padding-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .comment {
+      font: 13px/1.55 "Hiragino Sans GB", "PingFang SC", sans-serif;
+      color: rgba(232,213,176,.65);
+    }
+
+    .comment-name { color: var(--gold); font-weight: 600; }
+    .comment-reply { color: rgba(232,213,176,.4); }
+    .comment-collapsed {
+      font-style: italic;
+      color: rgba(232,213,176,.3);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    .comment-collapsed:hover { color: rgba(232,213,176,.55); }
+    .comment-hidden { display: none; }
+
+    /* ===== 证据收集 ===== */
+    .evidence-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 14px;
+      padding: 6px 12px;
+      background: rgba(201,144,68,.18);
+      border: 1px solid rgba(201,144,68,.4);
+      color: var(--gold-bright);
+      font: 12px/1 "Hiragino Sans GB", "PingFang SC", sans-serif;
+      cursor: pointer;
+      transition: background .2s ease;
+    }
+
+    .evidence-tag:hover { background: rgba(201,144,68,.28); }
+    .evidence-tag.collected { background: rgba(201,144,68,.32); border-color: var(--gold-bright); }
+
+    /* ===== 详情 modal ===== */
+    .detail-modal {
+      position: absolute;
+      inset: 0;
+      background: rgba(10,18,14,.96);
+      z-index: 40;
+      display: none;
+      flex-direction: column;
+    }
+
+    .detail-modal.open { display: flex; }
+
+    .detail-header {
+      height: 52px;
+      flex-shrink: 0;
+      padding: 0 16px;
+      border-bottom: 1px solid rgba(201,144,68,.2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .detail-title {
+      color: var(--paper);
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .detail-close {
+      border: none;
+      background: none;
+      color: var(--gold);
+      font: 14px/1 "Noto Serif SC", serif;
+      cursor: pointer;
+      padding: 8px;
+    }
+
+    .detail-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+    }
+
+    /* ===== 推理黑板 ===== */
+    .case-board {
+      position: relative;
+      height: 100%;
+      min-height: 0;
+      background:
+        radial-gradient(circle at 20% 8%, rgba(226,168,90,.12), transparent 22%),
+        radial-gradient(circle at 86% 20%, rgba(157,70,58,.1), transparent 24%),
+        linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px),
+        linear-gradient(180deg, rgba(255,255,255,.02) 1px, transparent 1px),
+        linear-gradient(135deg, rgba(30,50,38,.94), rgba(13,22,18,.98)),
+        url("assets/life-backside-texture-lacquer.png") center/cover;
+      background-size: auto, auto, 34px 34px, 34px 34px, auto, cover;
+      border: 2px solid rgba(201,144,68,.42);
+      border-radius: 8px;
+      box-shadow:
+        0 30px 90px rgba(0,0,0,.5),
+        inset 0 0 0 1px rgba(232,213,176,.08),
+        inset 0 0 50px rgba(0,0,0,.28),
+        inset 0 12px 0 rgba(201,144,68,.08);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(201,144,68,.35) transparent;
+    }
+    .case-board::-webkit-scrollbar { width: 8px; }
+    .case-board::-webkit-scrollbar-track { background: transparent; }
+    .case-board::-webkit-scrollbar-thumb {
+      background: rgba(201,144,68,.3);
+      border-radius: 4px;
+    }
+    .case-board::-webkit-scrollbar-thumb:hover { background: rgba(201,144,68,.5); }
+
+    .case-board::before {
+      content: "";
+      position: absolute;
+      inset: 12px;
+      border: 1px solid rgba(201,144,68,.16);
+      pointer-events: none;
+    }
+
+    .case-board::after {
+      content: "";
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      width: 132px;
+      height: 18px;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, rgba(226,168,90,.76), rgba(104,65,28,.85));
+      border: 1px solid rgba(255,232,174,.38);
+      box-shadow: 0 4px 12px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.22);
+      pointer-events: none;
+    }
+
+    .board-kicker {
+      display: inline-block;
+      color: #7d2e24;
+      background: rgba(232,213,176,.82);
+      border: 1px solid rgba(125,46,36,.4);
+      font: 700 11px/1 "Hiragino Sans GB", "PingFang SC", sans-serif;
+      letter-spacing: 2px;
+      padding: 5px 8px;
+      transform: rotate(-2deg);
+      box-shadow: 0 2px 6px rgba(0,0,0,.2);
+      margin-bottom: 10px;
+    }
+
+    .board-intro {
+      padding: 28px 22px 14px;
+      border-bottom: 1px solid rgba(201,144,68,.18);
+      position: relative;
+      z-index: 1;
+    }
+
+    .board-title {
+      display: block;
+      width: calc(100% - 250px);
+      min-height: 68px;
+      color: #2f2519;
+      font-size: 22px;
+      line-height: 1.4;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 5px 10px 7px;
+      background:
+        linear-gradient(135deg, rgba(255,246,213,.96), rgba(211,181,126,.94)),
+        url("assets/life-backside-texture-paper.png") center/cover;
+      background-blend-mode: multiply;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+      box-shadow: 0 3px 10px rgba(0,0,0,.26);
+    }
+
+    .board-brief {
+      max-width: calc(100% - 260px);
+      margin-top: 12px;
+      color: rgba(232,213,176,.6);
+      font: 12px/1.75 "Hiragino Sans GB", "PingFang SC", sans-serif;
+    }
+
+    .mainline-progress {
+      margin-top: 66px;
+      padding: 12px 14px 14px;
+      background:
+        linear-gradient(135deg, rgba(48,68,52,.92), rgba(28,40,32,.95)),
+        url("assets/life-backside-texture-lacquer.png") center/cover;
+      background-blend-mode: multiply;
+      border: 1px solid rgba(201,144,68,.32);
+      box-shadow: inset 0 0 16px rgba(0,0,0,.35), 0 3px 8px rgba(0,0,0,.3);
+      position: relative;
+    }
+
+    .mainline-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+
+    .mainline-label {
+      color: var(--paper);
+      font: 700 12px/1 "Noto Serif SC", serif;
+      letter-spacing: 2px;
+    }
+
+    .mainline-percent {
+      color: var(--gold-bright);
+      font: 700 16px/1 "Noto Serif SC", serif;
+      letter-spacing: 1px;
+      text-shadow: 0 0 8px rgba(201,144,68,.4);
+    }
+
+    .mainline-bar {
+      height: 8px;
+      background: rgba(0,0,0,.4);
+      border: 1px solid rgba(201,144,68,.18);
+      box-shadow: inset 0 1px 3px rgba(0,0,0,.55);
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .mainline-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #8a3a2a, var(--gold), var(--gold-bright));
+      box-shadow: 0 0 12px rgba(201,144,68,.6);
+      transition: width .8s cubic-bezier(.4, 0, .2, 1);
+      position: relative;
+    }
+
+    .mainline-bar-fill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.35), transparent);
+      animation: bar-shimmer 2.5s ease-in-out infinite;
+    }
+
+    @keyframes bar-shimmer {
+      0%, 100% { transform: translateX(-100%); opacity: 0; }
+      50% { transform: translateX(100%); opacity: 1; }
+    }
+
+    .mainline-question {
+      color: rgba(232,213,176,.7);
+      font: 12px/1.6 "Hiragino Sans GB", "PingFang SC", sans-serif;
+      letter-spacing: 1px;
+      font-style: italic;
+    }
+
+    .mainline-progress.complete .mainline-percent {
+      color: #95c46e;
+      text-shadow: 0 0 12px rgba(149,196,110,.6);
+    }
+
+    .mainline-progress.complete .mainline-bar-fill {
+      background: linear-gradient(90deg, var(--gold), #95c46e);
+    }
+
+    .board-status {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .status-chip {
+      min-width: 0;
+      padding: 8px 10px;
+      background:
+        linear-gradient(135deg, rgba(255,246,213,.88), rgba(204,172,110,.86)),
+        url("assets/life-backside-texture-paper.png") center/cover;
+      background-blend-mode: multiply;
+      border: 1px solid rgba(112,69,32,.36);
+      color: rgba(58,47,34,.72);
+      font: 12px/1.4 "Hiragino Sans GB", "PingFang SC", sans-serif;
+      box-shadow: 0 2px 6px rgba(0,0,0,.2);
+      transform: rotate(.6deg);
+    }
+
+    .status-chip:nth-child(2) {
+      transform: rotate(-.8deg);
+    }
+
+    .status-chip:nth-child(3) {
+      transform: rotate(1.2deg);
+    }
+
+    .status-chip strong {
+      display: block;
+      color: #8a3a2a;
+      font-size: 16px;
+      margin-bottom: 2px;
+    }
+
+    .board-visual {
+      position: absolute;
+      right: 22px;
+      top: 32px;
+      width: 224px;
+      height: 156px;
+    }
+
+    .board-visual .board-string { pointer-events: none; }
+
+    .ring-entry {
+      position: absolute;
+      left: 50%;
+      top: calc(100% + 6px);
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px 6px 8px;
+      background:
+        linear-gradient(135deg, rgba(252,242,210,.96), rgba(203,173,120,.95)),
+        url("assets/life-backside-texture-paper.png") center/cover;
+      background-blend-mode: multiply;
+      border: 1px solid rgba(92,58,28,.42);
+      box-shadow: 0 5px 12px rgba(0,0,0,.32);
+      cursor: pointer;
+      transition: transform .25s ease, box-shadow .25s ease, filter .25s ease, background .3s ease;
+      z-index: 6;
+    }
+
+    .ring-entry-icon {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid #5a3a1a;
+      box-shadow: 0 0 0 1.5px transparent, inset 0 0 0 1.5px rgba(157,70,58,.6);
+    }
+
+    .ring-entry-label {
+      color: #4b3320;
+      font: 700 11px/1 "Hiragino Sans GB", "PingFang SC", sans-serif;
+      letter-spacing: 1.5px;
+    }
+
+    .ring-entry-lock {
+      font-size: 10px;
+      opacity: .65;
+    }
+
+    .ring-entry.locked {
+      filter: grayscale(.85) brightness(.55);
+      cursor: not-allowed;
+    }
+
+    .ring-entry.locked:hover {
+      transform: translateX(-50%);
+    }
+
+    .ring-entry:not(.locked) .ring-entry-lock { display: none; }
+
+    .ring-entry:not(.locked) {
+      animation: ring-glow 2.4s ease-in-out infinite;
+    }
+
+    .ring-entry:not(.locked):hover {
+      transform: translateX(-50%) translateY(-2px) scale(1.06);
+      box-shadow: 0 10px 22px rgba(201,144,68,.5);
+    }
+
+    .ring-entry.active {
+      box-shadow: 0 0 0 2px var(--gold), 0 10px 22px rgba(201,144,68,.5);
+      transform: translateX(-50%) translateY(-2px) scale(1.06);
+    }
+
+    .ring-entry:not(.locked) .ring-entry-icon {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1.5px var(--red), inset 0 0 0 2px rgba(255,180,80,.4);
+    }
+
+    @keyframes ring-glow {
+      0%, 100% { box-shadow: 0 5px 12px rgba(0,0,0,.32), 0 0 0 0 rgba(201,144,68,.4); }
+      50% { box-shadow: 0 5px 12px rgba(0,0,0,.32), 0 0 16px 4px rgba(201,144,68,.35); }
+    }
+
+    .board-string {
+      position: absolute;
+      height: 1.5px;
+      background: rgba(157,70,58,.82);
+      box-shadow: 0 0 5px rgba(157,70,58,.36);
+      transform-origin: left center;
+    }
+
+    .board-string.s1 { width: 105px; left: 63px; top: 48px; transform: rotate(19deg); }
+    .board-string.s2 { width: 106px; left: 64px; top: 49px; transform: rotate(126deg); }
+    .board-string.s3 { width: 124px; left: 37px; top: 108px; transform: rotate(-8deg); }
+
+    .board-photo {
+      position: absolute;
+      width: 62px;
+      height: 78px;
+      padding: 5px 5px 18px;
+      background:
+        linear-gradient(135deg, rgba(252,242,210,.96), rgba(203,173,120,.95)),
+        url("assets/life-backside-texture-paper.png") center/cover;
+      background-blend-mode: multiply;
+      border: 1px solid rgba(92,58,28,.42);
+      box-shadow: 0 5px 12px rgba(0,0,0,.32);
+      cursor: pointer;
+      transition: transform .25s ease, box-shadow .25s ease, filter .25s ease;
+    }
+
+    .board-photo:hover {
+      transform: translateY(-3px) scale(1.06) rotate(0deg) !important;
+      box-shadow: 0 10px 22px rgba(0,0,0,.45);
+      z-index: 5;
+    }
+
+    .board-photo.active {
+      transform: translateY(-2px) scale(1.08) rotate(0deg) !important;
+      box-shadow: 0 0 0 2px var(--gold), 0 12px 26px rgba(201,144,68,.4);
+      z-index: 4;
+    }
+
+    .board-photo:not(.active):not(:hover) img {
+      filter: sepia(.4) saturate(.5) brightness(.65);
+    }
+
+    .board-photo::before {
+      content: "";
+      position: absolute;
+      top: -5px;
+      left: 50%;
+      width: 9px;
+      height: 9px;
+      transform: translateX(-50%);
+      background: var(--red);
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0,0,0,.35);
+      z-index: 2;
+    }
+
+    .board-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      filter: sepia(.18) saturate(.86) brightness(.92);
+    }
+
+    .board-photo span {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 3px;
+      color: #4b3320;
+      text-align: center;
+      font: 700 10px/1 "Hiragino Sans GB", "PingFang SC", sans-serif;
+    }
+
+    .board-photo.ly { left: 82px; top: 0; transform: rotate(2deg); }
+    .board-photo.sr { left: 6px; top: 76px; transform: rotate(-5deg); }
+    .board-photo.zl { right: 4px; top: 78px; transform: rotate(5deg); }
+
+    .board-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 10px 22px 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .board-tab {
+      padding: 8px 6px;
+      background: rgba(0,0,0,.16);
+      border: 1px solid rgba(201,144,68,.2);
+      color: rgba(232,213,176,.52);
+      font: 700 12px/1 "Hiragino Sans GB", "PingFang SC", sans-serif;
+      cursor: pointer;
+      transition: background .2s ease, color .2s ease, border-color .2s ease;
+    }
+
+    .board-tab.active {
+      color: var(--gold-bright);
+      background: rgba(125,46,36,.32);
+      border-color: rgba(201,144,68,.42);
+      box-shadow: inset 0 0 12px rgba(0,0,0,.16);
+    }
+
+    .board-lens {
+      margin: 10px 22px 0;
+      padding: 10px 12px;
+      min-height: 46px;
+      background:
+        linear-gradient(135deg, rgba(255,246,213,.9), rgba(209,180,124,.88)),
+        url("assets/life-backside-texture-paper.png") center/cover;
+      background-blend-mode: multiply;
+      border: 1px solid rgba(112,69,32,.34);
+      border-left: 4px solid rgba(157,70,58,.72);
+      color: rgba(58,47,34,.72);
+      font: 12px/1.65 "Hiragino Sans GB", "PingFang SC", sans-serif;
+      position: relative;
+      z-index: 1;
+      box-shadow: 0 3px 8px rgba(0,0,0,.2);
+      transform: rotate(-.35deg);
+    }
+
+    .puzzle-overlay {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      background: transparent;
+    }
+
+    .puzzle-overlay.open { display: flex; }
+
+    .puzzle-trigger {
+      position: absolute;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 10px 22px;
+      background: rgba(201,144,68,.22);
+      border: 1px solid var(--gold);
+      color: var(--gold-bright);
+      font: 600 13px/1 "Noto Serif SC", serif;
+      letter-spacing: 2px;
+      cursor: pointer;
+      z-index: 20;
+      display: none;
+      animation: pulse 2s ease infinite;
+    }
+
+    .puzzle-trigger.show { display: none; }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(201,144,68,.4); }
+      50% { box-shadow: 0 0 18px 6px rgba(201,144,68,.25); }
+    }
+
+    .puzzle-header {
+      margin: 14px 22px 0;
+      padding: 14px 16px 13px;
+      border-bottom: 1px solid rgba(201,144,68,.18);
+      background: rgba(0,0,0,.14);
+      border: 1px solid rgba(201,144,68,.16);
+    }
+
+    .puzzle-q-num {
+      color: var(--gold);
+      font: 700 12px/1 "Hiragino Sans GB", "PingFang SC", sans-serif;
+      margin-bottom: 8px;
+      letter-spacing: 2px;
+    }
+
+    .puzzle-nav {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font: 700 12px/1 "Hiragino Sans GB", "PingFang SC", sans-serif;
+      color: var(--gold);
+      letter-spacing: 2px;
+    }
+    .puzzle-nav-label { margin-right: 4px; }
+    .puzzle-nav-dots {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .puzzle-nav-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid rgba(201,144,68,.45);
+      background: rgba(0,0,0,.25);
+      color: rgba(232,213,176,.5);
+      font: 600 11px/1 "Hiragino Sans GB", "PingFang SC", sans-serif;
+      letter-spacing: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: background .2s ease, transform .15s ease, color .2s ease, border-color .2s ease;
+    }
+    .puzzle-nav-dot:hover:not(.locked) {
+      transform: scale(1.15);
+      border-color: var(--gold-bright);
+      color: var(--gold-bright);
+    }
+    .puzzle-nav-dot.current {
+      background: var(--gold);
+      color: var(--ink);
+      border-color: var(--gold-bright);
+      box-shadow: 0 0 8px rgba(226,168,90,.55);
+    }
+    .puzzle-nav-dot.solved {
+      background: rgba(107,154,120,.32);
+      color: #b6d8c1;
+      border-color: rgba(107,154,120,.7);
+    }
+    .puzzle-nav-dot.solved.current {
+      background: linear-gradient(135deg, var(--gold), rgba(107,154,120,.6));
+      color: var(--ink);
+    }
+    .puzzle-nav-dot.locked {
+      cursor: not-allowed;
+      opacity: .45;
+    }
+    .puzzle-nav-dot.final::after {
+      content: "★";
+      font-size: 10px;
+      line-height: 1;
+    }
+    .puzzle-nav-dot.final.locked::after { content: "🔒"; font-size: 9px; }
+
+    .puzzle-question {
+      color: var(--paper);
+      font-size: 19px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+    .puzzle-slot-hint {
+      margin-top: 10px;
+      color: rgba(232,213,176,.55);
+      font: 12px/1.5 "Hiragino Sans GB", "PingFang SC", sans-serif;
+      letter-spacing: 1px;
+    }
+
+    .puzzle-slot-hint #slotsFilledCount {
+      color: var(--gold-bright);
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .puzzle-slot-hint.full #slotsFilledCount {
+      color: #95c46e;
+    }
+
+    .puzzle-slots {
+      padding: 14px 22px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      min-height: 40px;
+      border-bottom: 1px solid rgba(201,144,68,.12);
+    }
+
+    .puzzle-slot {
+      flex: 1 1 calc(50% - 12px);
+      min-width: 200px;
+    }
+
+    .puzzle-slot.empty {
+      min-height: 56px;
+      border: 1.5px dashed rgba(201,144,68,.3);
+      border-radius: 3px;
+      background: rgba(0,0,0,.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(232,213,176,.28);
+      font-size: 12px;
+      letter-spacing: 2px;
+    }
+    .puzzle-slot.empty::before {
+      content: "空 槽";
+    }
+
+    .puzzle-slot.filled {
+      position: relative;
+      padding: 14px 36px 14px 16px;
+      background:
+        linear-gradient(135deg, rgba(255,240,200,.04), rgba(120,70,30,.06)),
+        #e8c98a;
+      background-blend-mode: overlay, normal;
+      border: 1px solid rgba(120, 70, 30, .35);
+      border-radius: 3px;
+      box-shadow:
+        0 2px 6px rgba(0,0,0,.35),
+        inset 0 0 24px rgba(120, 70, 30, .15);
+      color: #5a3a1a;
+      font-size: 13px;
+      line-height: 1.5;
+      text-align: left;
+      animation: slot-paper-in .25s ease both;
+    }
+
+    /* 顶部胶带 */
+    .puzzle-slot.filled::before {
+      content: "";
+      position: absolute;
+      top: -6px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-1.5deg);
+      width: 56px;
+      height: 14px;
+      background: linear-gradient(180deg, rgba(201,144,68,.55), rgba(201,144,68,.35));
+      border: 1px solid rgba(120,70,30,.25);
+      border-radius: 1px;
+      box-shadow: 0 1px 2px rgba(0,0,0,.25);
+    }
+
+    .puzzle-slot-code {
+      display: block;
+      font-weight: 700;
+      color: #8a3a2a;
+      font-size: 14px;
+      letter-spacing: .5px;
+      margin-bottom: 4px;
+    }
+
+    .puzzle-slot-text {
+      display: block;
+      color: #4a2e14;
+    }
+
+    @keyframes slot-paper-in {
+      from { opacity: 0; transform: translateY(-4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .puzzle-slot-remove {
+      position: absolute;
+      right: 8px;
+      top: 8px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(157, 70, 58, .9);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      box-shadow: 0 1px 3px rgba(0,0,0,.3);
+      transition: background .2s ease, transform .15s ease;
+    }
+
+    .puzzle-slot-remove:hover {
+      background: var(--red);
+      transform: scale(1.15);
+    }
+
+    .puzzle-evidence-pool {
+      padding: 16px 22px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-content: start;
+      gap: 10px;
+    }
+
+    .puzzle-ev-item {
+      position: relative;
+      padding: 14px 16px;
+      color: #3a2f22;
+      min-height: 98px;
+      font-size: 12px;
+      line-height: 1.55;
+      cursor: pointer;
+      background:
+        linear-gradient(135deg, rgba(255,247,218,.94), rgba(218,190,135,.94)),
+        url("assets/life-backside-texture-paper.png") center/cover;
+      background-blend-mode: multiply;
+      border: 1px solid rgba(135,83,35,.42);
+      box-shadow:
+        inset 0 0 0 1px rgba(255,255,255,.2),
+        inset 0 0 18px rgba(95,55,24,.12),
+        0 3px 8px rgba(0,0,0,.22);
+      filter: brightness(.92);
+      transition: filter .2s ease, transform .2s ease;
+      font-family: "Hiragino Sans GB", "PingFang SC", sans-serif;
+    }
+
+    .puzzle-ev-item::before {
+      content: "";
+      position: absolute;
+      top: -5px;
+      left: 50%;
+      width: 34px;
+      height: 10px;
+      transform: translateX(-50%) rotate(-1deg);
+      background: rgba(201,144,68,.48);
+      border: 1px solid rgba(120,74,35,.28);
+      box-shadow: 0 1px 3px rgba(0,0,0,.16);
+    }
+
+    .puzzle-ev-item:hover { filter: brightness(1); transform: translateY(-2px); }
+    .puzzle-ev-item.selected { filter: brightness(1.1) drop-shadow(0 0 8px rgba(201,144,68,.5)); }
+    .puzzle-ev-item.used {
+      opacity: .52;
+    }
+
+    .puzzle-ev-label {
+      color: #8a3a2a;
+      font: 700 11px/1 "Hiragino Sans GB", "PingFang SC", sans-serif;
+      margin-bottom: 4px;
+      letter-spacing: 1px;
+    }
+
+    .puzzle-result {
+      display: none;
+      margin: 0 22px 14px;
+      padding: 16px 18px;
+      text-align: left;
+      border-top: 1px solid rgba(201,144,68,.18);
+      background: rgba(201,144,68,.1);
+      border: 1px solid rgba(201,144,68,.2);
+    }
+
+    .puzzle-result.show { display: block; }
+
+    .puzzle-result-text {
+      color: var(--paper);
+      font-size: 14px;
+      line-height: 1.85;
+      font-style: italic;
+    }
+
+    /* ===== 查看答案按钮 ===== */
+    .puzzle-hint-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0 22px 10px;
+      padding: 8px 14px;
+      background: none;
+      border: 1px dashed rgba(201,144,68,.35);
+      color: rgba(232,213,176,.45);
+      font: 12px/1 "Hiragino Sans GB", "PingFang SC", sans-serif;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: color .2s ease, border-color .2s ease;
+      text-align: left;
+    }
+
+    .puzzle-hint-btn:hover {
+      color: rgba(232,213,176,.7);
+      border-color: rgba(201,144,68,.55);
+    }
+
+    .puzzle-hint-btn .hint-icon {
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .puzzle-answer-box {
+      display: none;
+      margin: 0 22px 12px;
+      padding: 14px 16px;
+      background: rgba(13,22,18,.65);
+      border: 1px solid rgba(201,144,68,.22);
+      border-left: 3px solid rgba(201,144,68,.5);
+    }
+
+    .puzzle-answer-box.open { display: block; }
+
+    .puzzle-answer-label {
+      color: var(--gold);
+      font: 700 11px/1 "Hiragino Sans GB", "PingFang SC", sans-serif;
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+
+    .puzzle-answer-ids {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .puzzle-answer-id {
+      padding: 4px 10px;
+      background: rgba(201,144,68,.18);
+      border: 1px solid rgba(201,144,68,.35);
+      color: var(--gold-bright);
+      font: 700 12px/1 "Hiragino Sans GB", "PingFang SC", sans-serif;
+      border-radius: 2px;
+    }
+
+    .puzzle-answer-text {
+      color: rgba(232,213,176,.6);
+      font: 12px/1.65 "Hiragino Sans GB", "PingFang SC", sans-serif;
+    }
+
+    .puzzle-actions {
+      padding: 12px 22px 18px;
+      display: flex;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .puzzle-btn {
+      flex: 1;
+      padding: 13px;
+      border: 1px solid rgba(201,144,68,.35);
+      background: rgba(201,144,68,.18);
+      color: var(--gold-bright);
+      font: 600 14px/1 "Noto Serif SC", serif;
+      letter-spacing: 2px;
+      cursor: pointer;
+      transition: background .2s ease;
+    }
+
+    .puzzle-btn:hover { background: rgba(201,144,68,.28); }
+    .puzzle-btn.secondary { background: none; color: rgba(232,213,176,.55); border-color: rgba(201,144,68,.15); }
+
+    .envy-ring {
+      width: min(360px, 100%);
+      aspect-ratio: 1.18;
+      margin: 2px auto;
+      position: relative;
+    }
+
+    .ring-person {
+      position: absolute;
+      width: 104px;
+      min-height: 70px;
+      padding: 10px;
+      background: rgba(232,213,176,.1);
+      border: 1px solid rgba(201,144,68,.32);
+      color: var(--paper);
+      text-align: center;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .ring-person span {
+      display: block;
+      color: rgba(232,213,176,.48);
+      font: 11px/1.45 "Hiragino Sans GB", "PingFang SC", sans-serif;
+      margin-top: 4px;
+    }
+
+    .ring-person.ly { left: 50%; top: 3%; transform: translateX(-50%); }
+    .ring-person.sr { left: 0; bottom: 4%; }
+    .ring-person.zl { right: 0; bottom: 4%; }
+
+    .ring-line {
+      position: absolute;
+      height: 1px;
+      background: rgba(226,168,90,.72);
+      transform-origin: left center;
+      box-shadow: 0 0 8px rgba(201,144,68,.3);
+    }
+
+    .ring-line.a { width: 126px; left: 235px; top: 170px; transform: rotate(-117deg); }
+    .ring-line.b { width: 150px; left: 83px; top: 192px; transform: rotate(-39deg); }
+    .ring-line.c { width: 160px; left: 178px; top: 72px; transform: rotate(132deg); }
+
+    .ring-arrow {
+      position: absolute;
+      right: -1px;
+      top: -4px;
+      width: 0;
+      height: 0;
+      border-left: 8px solid rgba(226,168,90,.9);
+      border-top: 4px solid transparent;
+      border-bottom: 4px solid transparent;
+    }
+
+    .board-image-placeholder {
+      display: none;
+    }
+
+    /* ===== Toast ===== */
+    .toast {
+      position: absolute;
+      top: 60px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      max-width: calc(100% - 32px);
+      padding: 10px 16px;
+      background: rgba(201,144,68,.92);
+      color: var(--ink);
+      font-size: 13px;
+      line-height: 1.5;
+      text-align: center;
+      z-index: 80;
+      opacity: 0;
+      transition: opacity .3s ease, transform .3s ease;
+      pointer-events: none;
+      font-family: "Hiragino Sans GB", "PingFang SC", sans-serif;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ===== 场景四：结局 ===== */
+    .scene-ending {
+      background: url("assets/ui-kit/scene-ending.png") center/cover no-repeat;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6vh 4vw;
+      overflow-y: auto;
+      gap: 0;
+    }
+
+    .ending-story {
+      max-width: 640px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .ending-para {
+      color: var(--paper);
+      font-size: 17px;
+      line-height: 2.1;
+      letter-spacing: 1.5px;
+      text-shadow: 0 2px 12px rgba(0,0,0,.85);
+      opacity: 0;
+      padding: 0 4px;
+      font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+    }
+
+    .ending-para.indent { text-indent: 2em; }
+
+    .ending-para.fade1 { animation: ending-fade 2.4s ease 0.6s forwards; }
+    .ending-para.fade2 { animation: ending-fade 2.4s ease 1.6s forwards; }
+    .ending-para.fade3 { animation: ending-fade 2.4s ease 2.8s forwards; }
+    .ending-para.fade4 { animation: ending-fade 2.4s ease 4.0s forwards; }
+    .ending-para.fade5 { animation: ending-fade 2.4s ease 5.2s forwards; }
+    .ending-para.fade6 { animation: ending-fade 2.4s ease 6.4s forwards; }
+
+    .ending-divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(201,144,68,.35), transparent);
+      margin: 20px 0;
+      opacity: 0;
+      animation: ending-fade 2s ease 3.2s forwards;
+    }
+
+    .ending-coda {
+      color: rgba(232,213,176,.55);
+      font-size: 13px;
+      letter-spacing: 3px;
+      text-align: center;
+      opacity: 0;
+      animation: ending-fade 2s ease 7.2s forwards;
+      font-family: "Hiragino Sans GB", "PingFang SC", sans-serif;
+      margin-top: 18px;
+    }
+
+    @keyframes ending-fade {
+      to { opacity: 1; }
+    }
+
+    /* ===== 终局揭示：羡慕之环大图 ===== */
+    .scene-reveal {
+      background: #0d1612;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4vh 4vw;
+      gap: 3.5vh;
+      cursor: pointer;
+    }
+    .reveal-ring {
+      width: min(820px, 88%);
+      max-height: 56vh;
+      object-fit: contain;
+      border-radius: 10px;
+      box-shadow: 0 30px 90px rgba(0,0,0,.6);
+      opacity: 0;
+      transform: scale(.96);
+      animation: reveal-ring-in 2.2s ease .3s forwards;
+    }
+    @keyframes reveal-ring-in {
+      to { opacity: 1; transform: scale(1); }
+    }
+    .reveal-text {
+      max-width: 640px;
+      color: var(--paper);
+      font-size: 19px;
+      line-height: 2;
+      text-align: center;
+      letter-spacing: 1.5px;
+      text-shadow: 0 2px 12px rgba(0,0,0,.8);
+      opacity: 0;
+      animation: ending-fade 2.4s ease 2s forwards;
+      font-family: "Songti SC", "STSong", serif;
+    }
+    .reveal-text strong { color: var(--gold-bright); font-weight: 600; }
+    .reveal-hint {
+      color: rgba(232,213,176,.55);
+      font-size: 13px;
+      letter-spacing: 2px;
+      opacity: 0;
+      animation: ending-fade 2s ease 4s forwards;
+    }
+
+    /* ===== 移动端竖屏提示 ===== */
+    .portrait-warning {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 9999;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      text-align: center;
+      color: var(--paper);
+    }
+
+    .portrait-warning h2 {
+      font-size: 22px;
+      margin-bottom: 16px;
+      color: var(--gold-bright);
+    }
+
+    .portrait-warning p {
+      font-size: 15px;
+      line-height: 1.8;
+      color: rgba(232,213,176,.7);
+      font-family: "Hiragino Sans GB", "PingFang SC", sans-serif;
+    }
+
+    @media (max-width: 768px) and (orientation: portrait) {
+      .portrait-warning { display: flex; }
+    }
+
+    @media (max-width: 980px) {
+      .scene-phone { padding: 14px; }
+      .investigation-layout {
+        grid-template-columns: minmax(320px, 390px) minmax(360px, 1fr);
+        gap: 14px;
+      }
+      .board-title { font-size: 20px; }
+      .board-title {
+        width: 100%;
+        min-height: 0;
+      }
+      .board-brief { max-width: 100%; }
+      .board-visual {
+        position: relative;
+        top: auto;
+        right: auto;
+        margin: 12px auto 0;
+        transform: scale(.9);
+        transform-origin: center top;
+      }
+      .puzzle-evidence-pool { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="portrait-warning">
+    <h2>请横屏使用</h2>
+    <p>《生活的背面》是一个横版游戏。<br>请旋转你的设备，或在电脑上打开。</p>
+  </div>
+
+  <div class="stage" id="stage">
+    <button class="sound-toggle is-muted" id="soundToggle" type="button" aria-label="开启背景音">♪</button>
+
+    <!-- 场景一：主菜单 -->
+    <section class="scene scene-menu active" id="sceneMenu">
+      <div class="menu-prologue">
+        年夜饭散场后，包间角落多了一部没有锁屏的手机。<br>
+        屏幕还停在一句没发出去的话：<strong>“他们看到的，都不是我。”</strong><br>
+        你需要还原：这是谁的手机，春节前后到底发生了什么。
+      </div>
+      <button class="menu-cta" id="enterBtn" type="button">开始还原</button>
+      <div class="menu-hint">这部手机不属于你，但故事已经亮起了屏</div>
+    </section>
+
+    <!-- 场景二：过渡 -->
+    <section class="scene scene-transition" id="sceneTransition"></section>
+
+    <!-- 场景三：手机界面 -->
+    <section class="scene scene-phone" id="scenePhone">
+      <div class="investigation-layout">
+        <div class="phone-frame">
+          <div class="crack-overlay"></div>
+
+          <div class="topbar">
+            <span class="topbar-title">生活的背面</span>
+            <div class="topbar-progress" id="topbarProgress"></div>
+          </div>
+
+          <div class="content" id="content">
+            <div class="tab-page active" id="page-chat"></div>
+            <div class="tab-page" id="page-album"></div>
+            <div class="tab-page" id="page-bill"></div>
+            <div class="tab-page" id="page-memo"></div>
+          </div>
+
+          <div class="tab-bar">
+            <button class="tab-btn active" data-tab="chat"><span class="tab-icon"></span><span>聊天</span></button>
+            <button class="tab-btn" data-tab="album"><span class="tab-icon"></span><span>相册</span></button>
+            <button class="tab-btn" data-tab="bill"><span class="tab-icon"></span><span>账单</span></button>
+            <button class="tab-btn" data-tab="memo"><span class="tab-icon"></span><span>备忘录</span></button>
+          </div>
+
+          <button class="puzzle-trigger" id="puzzleTrigger" type="button">有些事情对不上……</button>
+
+          <div class="detail-modal" id="detailModal">
+            <div class="detail-header">
+              <span class="detail-title" id="detailTitle"></span>
+              <button class="detail-close" id="detailClose">关闭</button>
+            </div>
+            <div class="detail-body" id="detailBody"></div>
+          </div>
+
+          <div class="toast" id="toast"></div>
+        </div>
+
+        <aside class="case-board" aria-label="推理黑板">
+          <div class="board-intro">
+            <p class="board-kicker">故事还原桌</p>
+            <h1 class="board-title">这部手机里，有一个春节前后的秘密。</h1>
+            <p class="board-brief">翻到的每一张碎片，都会在这里等你归位。</p>
+            <div class="board-visual" aria-hidden="true">
+              <div class="board-string s1"></div>
+              <div class="board-string s2"></div>
+              <div class="board-string s3"></div>
+              <button class="board-photo ly" data-track="yuan" type="button">
+                <img src="assets/ui-kit/avatar-lin-yuan.png" alt="">
+                <span>林远</span>
+              </button>
+              <button class="board-photo sr" data-track="ruo" type="button">
+                <img src="assets/ui-kit/avatar-su-ruo.png" alt="">
+                <span>苏若</span>
+              </button>
+              <button class="board-photo zl" data-track="liang" type="button">
+                <img src="assets/ui-kit/avatar-zhou-liang.png" alt="">
+                <span>周亮</span>
+              </button>
+              <button class="ring-entry locked" data-track="final" type="button" aria-label="羡慕之环">
+                <span class="ring-entry-icon" aria-hidden="true"></span>
+                <span class="ring-entry-label">羡慕之环</span>
+                <span class="ring-entry-lock" aria-hidden="true">🔒</span>
+              </button>
+            </div>
+            <div class="mainline-progress">
+              <div class="mainline-header">
+                <span class="mainline-label">🗝 主线还原度</span>
+                <span class="mainline-percent" id="mainlinePercent">0%</span>
+              </div>
+              <div class="mainline-bar">
+                <div class="mainline-bar-fill" id="mainlineBarFill" style="width:0%"></div>
+              </div>
+              <div class="mainline-question" id="mainlineQuestion">这部手机是谁的？三个人各自隐瞒了什么？</div>
+            </div>
+
+            <div class="board-status">
+              <div class="status-chip"><strong id="collectedCount">0/17</strong>已收集</div>
+              <div class="status-chip"><strong id="solvedCount">0/5</strong>已还原</div>
+              <div class="status-chip"><strong id="currentFocus">林远</strong>当前线索</div>
+            </div>
+            <div class="board-image-placeholder" aria-label="黑板视觉占位"></div>
+          </div>
+
+          <div class="board-tabs" id="boardTabs">
+            <button class="board-tab active" data-lens="timeline" type="button">时间线</button>
+            <button class="board-tab" data-lens="people" type="button">人物</button>
+            <button class="board-tab" data-lens="lie" type="button">谎言</button>
+            <button class="board-tab" data-lens="envy" type="button">羡慕</button>
+          </div>
+          <div class="board-lens" id="boardLens"></div>
+
+          <div class="puzzle-overlay open" id="puzzleOverlay">
+            <div class="puzzle-header">
+              <div class="puzzle-nav" id="puzzleNav">
+                <span class="puzzle-nav-label">问题</span>
+                <div class="puzzle-nav-dots" id="puzzleNavDots"></div>
+              </div>
+              <h2 class="puzzle-question" id="puzzleQuestion"></h2>
+              <p class="puzzle-slot-hint" id="puzzleSlotHint">需要 3 条证据 · 已选 <span id="slotsFilledCount">0</span>/3</p>
+            </div>
+            <div class="puzzle-slots" id="puzzleSlots"></div>
+            <div class="puzzle-evidence-pool" id="puzzlePool"></div>
+            <div class="puzzle-result" id="puzzleResult">
+              <p class="puzzle-result-text" id="puzzleResultText"></p>
+            </div>
+            <button class="puzzle-hint-btn" id="puzzleHintBtn" type="button">
+              <span class="hint-icon">🔑</span>
+              <span id="puzzleHintBtnLabel">不知道答案？点击查看正确证据</span>
+            </button>
+            <div class="puzzle-answer-box" id="puzzleAnswerBox">
+              <div class="puzzle-answer-label">正确答案</div>
+              <div class="puzzle-answer-ids" id="puzzleAnswerIds"></div>
+              <div class="puzzle-answer-text" id="puzzleAnswerText"></div>
+            </div>
+            <div class="puzzle-actions">
+              <button class="puzzle-btn" id="puzzleSubmit" type="button">提交</button>
+              <button class="puzzle-btn secondary" id="puzzleClose" type="button">清空</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 场景三点五：终局揭示·羡慕之环 -->
+    <section class="scene scene-reveal" id="sceneReveal">
+      <img class="reveal-ring" src="assets/life-backside-envy-ring.png" alt="羡慕之环">
+      <div class="reveal-text">
+        三个人围成一个圈。每个人都在羡慕另一个人的正面，<br>
+        没有人知道，自己也正被人羡慕着。<br><br>
+        这部手机，是<strong>林远</strong>的。
+      </div>
+      <div class="reveal-hint">点击继续</div>
+    </section>
+
+    <!-- 场景四：结局 -->
+    <section class="scene scene-ending" id="sceneEnding">
+      <div class="ending-story">
+        <p class="ending-para indent fade1">年夜饭散场了。三姨收桌，大姨叫孩子们合影，二姨夫喝多了在角落打盹。</p>
+        <p class="ending-para indent fade2">林远去了洗手间。回来时，手机不在他放的地方了。</p>
+        <p class="ending-para indent fade3">他找了一圈，在包间角落靠墙的椅子上发现它——屏幕还亮着，停在一句没发出去的话：<br>
+        &emsp;&emsp;"他们看到的，都不是我。"</p>
+        <div class="ending-divider"></div>
+        <p class="ending-para indent fade4">他删掉这条消息，把手机揣进口袋。</p>
+        <p class="ending-para indent fade5">苏若那边，辞职信写到了第十三次，这次没有删。<br>
+        周亮把明信片从墙上取下来，压进了抽屉最底层——不是丢掉，只是收起来。</p>
+        <p class="ending-para indent fade6">谁也没有说破什么。大家都笑着道了别，说"明年见"，说"常联系"。<br>
+        出门时，三姨又发了一条朋友圈：<em>团圆</em>。</p>
+        <p class="ending-coda">— 这部手机，是林远的 —</p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // ===== 故事数据（v3·新姓名、新故事） =====
+    const chats = [
+      {
+        id: "C1", name: "妈妈", avatar: "妈", avatarImg: "assets/ui-kit/avatar-mom.png", time: "1月15日",
+        preview: "这件事不要跟任何人说",
+        messages: [
+          { from: "other", sender: "妈", text: "远远，结果出来了吗" },
+          { from: "self", text: "妈 我没考上Stanford" },
+          { from: "self", text: "去的是另一所" },
+          { from: "other", sender: "妈", text: "这件事不要跟任何人说" },
+          { from: "self", text: "那亲戚问起来怎么办" },
+          { from: "self", text: "你为什么要跟所有人说我考上了" },
+          { from: "system", text: "（对方正在输入…）" },
+          { from: "system", text: "（对方撤回了一条消息）" },
+        ]
+      },
+      {
+        id: "C2", name: "亮亮", avatar: "亮", avatarImg: "assets/ui-kit/avatar-zhou-liang-symbol.png", time: "2月8日",
+        preview: "好好学习别像我",
+        messages: [
+          { from: "self", text: "亮亮寒假作业写完了吗" },
+          { from: "other", sender: "亮亮", text: "写完啦 哥你在那边怎么样" },
+          { from: "self", text: "挺好的 好好学习别像我" },
+          { from: "other", sender: "亮亮", text: "你都去美国了还说别像你😂" },
+          { from: "system", text: "[消息已撤回]" },
+        ]
+      },
+      {
+        id: "C3", name: "苏若", avatar: "若", avatarImg: "assets/ui-kit/avatar-su-ruo.png", time: "1月20日",
+        preview: "你们都觉得三姨是在帮我",
+        messages: [
+          { from: "other", sender: "苏若", text: "远远，你们都觉得三姨是在帮我。" },
+          { from: "other", sender: "苏若", text: "但你看我妈怎么说。" },
+          { from: "system", text: "苏若转发了一张聊天截图" },
+          { from: "other", sender: "截图", kind: "screenshot", shotTitle: "大姨", shot: [
+            { side: "other", avatar: "大", text: "若若 你三姨说你今天又请假了" },
+            { side: "self", avatar: "若", text: "妈我就多休了一天" },
+            { side: "other", avatar: "大", text: "你三姨给你机会你要珍惜" },
+            { side: "other", avatar: "大", text: "你跟外面找的工作能比吗" },
+            { side: "self", avatar: "若", text: "嗯" },
+            { side: "self", avatar: "若", text: "知道了" },
+          ] },
+        ]
+      },
+      {
+        id: "C4", name: "一家人❤️", avatar: "家", avatarImg: "assets/ui-kit/avatar-family.png", time: "2月1日",
+        preview: "远远也从美国回来了 斯坦福放假早",
+        messages: [
+          { from: "other", sender: "三姨", text: "今年年夜饭还是在我们店里吃" },
+          { from: "other", sender: "三姨", text: "远远也从美国回来了 斯坦福放假早" },
+          { from: "other", sender: "大姨", text: "哇 远远真优秀" },
+          { from: "other", sender: "二姨", text: "亮亮天天说要跟远远哥学习📖" },
+          { from: "other", sender: "三姨", text: "哈哈 有志气！以后也送出去！" },
+        ]
+      },
+      {
+        id: "C5", name: "苏若", avatar: "若", avatarImg: "assets/ui-kit/avatar-su-ruo.png", time: "1月25日",
+        preview: "第12次也许就不删了",
+        messages: [
+          { from: "other", sender: "苏若", text: "我刚刚翻到和学姐的聊天。" },
+          { from: "other", sender: "苏若", text: "你是不是也觉得我太矫情" },
+          { from: "system", text: "对方正在输入…" },
+          { from: "system", text: "对方删除了一条未发送的消息" },
+          { from: "system", text: "苏若转发了一张聊天截图" },
+          { from: "other", sender: "截图", kind: "screenshot", shotTitle: "学姐", shot: [
+            { side: "self", avatar: "若", text: "学姐 你当时辞职的时候家里人怎么说的" },
+            { side: "other", avatar: "学", text: "吵了一架 冷战了半个月" },
+            { side: "other", avatar: "学", text: "但后来想明白了，你不能一辈子为别人的面子活" },
+            { side: "self", avatar: "若", text: "我在备忘录里写了11次辞职信了" },
+            { side: "self", avatar: "若", text: "每次都删了" },
+            { side: "other", avatar: "学", text: "第12次也许就不删了" },
+          ] },
+        ]
+      }
+    ];
+
+    const photos = [
+      { id: "P1", title: "春节全家福", meta: "家族群保存 · 2024.02.10 18:42", desc: "家族群里发过的照片，被林远保存进相册。三姨家餐馆包间，所有人围着圆桌，笑着。三姨站C位。苏若穿着新衣服。林远穿着从美国带回来的外套。周亮站在最边上。", img: "assets/life-backside-photo-family.png" },
+      { id: "P2", title: "成绩单截图", meta: "林远截图 · 2024.01.28 03:17", desc: "林远自己的截图。两门课标红——D 和 F。其他课也不好看。截图时间是凌晨三点。", img: "assets/life-backside-photo-grades.png" },
+      { id: "P3", title: "周亮的房间", meta: "林远拍摄 · 2024.01.15 20:03", desc: `林远春节去二姨家时拍下来的照片。书桌上摊着作业本，墙上贴着一张旧金山金门大桥的明信片。明信片右下角写着："给亮亮，from 远远哥"`, img: "assets/life-backside-photo-room.png" },
+    ];
+
+    const moments = {
+      id: "S1", title: "三姨的朋友圈",
+      meta: "三姨 · 2024.02.10",
+      thumbImg: "assets/life-backside-moment-screenshot.png",
+      postImg: "assets/life-backside-photo-family.png"
+    };
+
+    const momentS2 = {
+      id: "S2", title: "三姨的朋友圈（二）",
+      meta: "三姨 · 2024.01.05",
+      thumbImg: "assets/life-backside-moment-money.png",
+      postImg: "assets/life-backside-photo-family.png",
+      isS2: true
+    };
+
+    const bills = [
+      { id: "B1", type: "苏若发来的「近30天收入」截图", amount: "无三姨转账记录", cls: "", img: "assets/life-backside-income-screenshot.png", detail: `苏若发给林远的截图，里面找不到三姨打过来的任何转账。\n她补了一句："你看，三姨说月底结，结到现在连个 0.01 都没看见。"`, balance: "" },
+      { id: "B2", type: "国内账户·转账", amount: "-¥800.00", cls: "expense", img: "assets/life-backside-transfer-zhouliang.png", detail: `转出：林远 → 周亮\n备注：给亮亮买参考书\n时间：2024.02.10 21:36`, balance: `转出后国内账户余额：¥1,203.47\n（这张卡几乎没动过——里面是妈妈每月打的生活费）` },
+      { id: "B3", type: "美国账户·收入", amount: "+$387.50", cls: "income", img: "assets/life-backside-paycheck.png", detail: `学校餐厅勤工俭学\n时间：2024.01.31\n备注：January paycheck`, balance: `这是他在美国一个月的实际收入。\n他用这张账户过日子——动了国内那张，"我家远远从不要家里钱"就成假的了。` },
+      { id: "B4", type: "美国账户·机票", amount: "-$880", cls: "expense", img: "assets/life-backside-flight-ticket.png", detail: `旧金山 → 上海，单程经济舱\n出发：2024.02.05 红眼航班 23:55\n乘客：LIN YUAN`, balance: `订单页保留着选项：$880 红眼 / $1,420 中午直飞——他选了 $880。\n他打工一个月赚 $387。这张机票，等于他两个多月的工资。` },
+    ];
+
+    const memos = [
+      {
+        id: "N1", title: "苏若发来的辞职草稿截图",
+        preview: "第12次：我考虑了很久，决定离开。",
+        img: "assets/life-backside-resignation-note.png",
+        body: [
+          { text: "苏若发给林远的备忘录截图", style: "small" },
+          { text: "", style: "" },
+          { text: "我考虑了很久，决定离开。", style: "" },
+          { text: "", style: "" },
+          { text: "这不是冲动", style: "deleted" },
+          { text: "我很感谢三姨的照顾", style: "deleted" },
+          { text: "我觉得我不能再", style: "deleted" },
+          { text: `我听到你跟别人说"大姐家那个女儿大学白读了还是在我这里端盘子"。`, style: "" },
+        ]
+      },
+      {
+        id: "N2", title: "周亮作文本照片",
+        preview: "林远拍下来的纸条：我不想去美国。",
+        body: [
+          { text: "林远在周亮房间里拍到的作文本纸条", style: "small" },
+          { text: "", style: "" },
+          { text: "我不想去美国。", style: "" },
+          { text: "", style: "" },
+          { text: "爸的工程款到现在还没下来。这两天他和妈又为这个吵了一整晚。", style: "small" },
+          { text: "我哥在那边的寄宿家庭。上次视频背景里那碗饭放了三天。他吃不饱都没说。", style: "small" },
+          { text: "我哥吃不饱饭行，我吃不饱饭可不行。所以我跟妈说，我不想去。", style: "small" },
+        ]
+      },
+      {
+        id: "N3", title: "给自己",
+        preview: "你不是考上了斯坦福……",
+        body: [
+          { text: "你不是考上了斯坦福", style: "" },
+          { text: "你只是在一所没人听过名字的学校", style: "" },
+          { text: "挂了两门课", style: "" },
+          { text: "在餐厅打工", style: "" },
+          { text: "凌晨三点截图成绩单", style: "" },
+          { text: "然后假装一切都很好", style: "" },
+          { text: "", style: "" },
+          { text: "别像我。", style: "" },
+          { text: "我是认真的。", style: "" },
+        ]
+      }
+    ];
+
+    const puzzles = [
+      {
+        id: "Q1", track: "yuan",
+        question: `林远在背着家人，独自维持哪一个版本的"自己"？`,
+        needed: ["C1", "P2", "S1"],
+        slots: 3,
+        hints: [
+          `再看看妈妈那条私聊。最短的一句话里，藏着规则。`,
+          `第一条线索是 C1（妈妈—"不要跟任何人说"）。`
+        ],
+        result: `信封从来没被拆开——因为他拆开读完后，又自己封了回去。只要它看起来还没被打开，这一切就还没发生。`
+      },
+      {
+        id: "Q2", track: "yuan",
+        question: "家里最有钱的那个，为什么过得像最穷的？",
+        needed: ["B3", "B4", "S2"],
+        slots: 3,
+        hints: [
+          "答案在三姨的朋友圈和那两张账单里。",
+          "第一条线索是 B3（林远餐厅打工 $387）。"
+        ],
+        result: `他不是没钱。他有两个账户：国内那张几乎没动过，里面是妈妈打的生活费；美国这张才是他真正在用的，里面是他刷盘子挣的 $387。妈妈在朋友圈把他写成了"从不要家里钱的独立孩子"。谎是妈妈撒的，可代价是他在替妈妈把这个谎活下去。`
+      },
+      {
+        id: "Q3", track: "ruo",
+        question: "什么让苏若这一次不再把辞职信删掉？",
+        needed: ["N1", "C3", "B1"],
+        slots: 3,
+        hints: [
+          "辞职草稿是结果。压力是大姨的话，底气是收入。",
+          "第一条线索是 N1（苏若辞职草稿—第12次）。"
+        ],
+        result: `不是勇敢到不怕失去。是那份工作已经让她快要失去自己。`
+      },
+      {
+        id: "Q4", track: "liang",
+        question: "周亮真的不想出国吗？",
+        needed: ["N2", "P3", "C2"],
+        slots: 3,
+        hints: [
+          `他自己说了一句、藏了一句；他哥又对他说了一句。`,
+          `第一条线索是 N2（周亮"我不想去美国"）。`
+        ],
+        result: `他不是不想去。他家本来供得起，是钱突然断了。他说"不想去"，是因为他知道表哥在那边连饭都吃不饱——"我哥吃不饱饭行，我吃不饱饭可不行"。懂事，有时是把愿望说成"不要"。`
+      },
+      {
+        id: "Q5", track: "final",
+        question: "谁在羡慕谁？",
+        needed: ["RING"],
+        slots: 0,
+        isFinal: true,
+        result: `三个人围成一个圈。每个人都在羡慕另一个人的正面。没有人知道，自己也正被人羡慕着。\n\n站在中间被两个人羡慕的林远，羡慕的偏偏是那个"什么都没有"的表姐——因为她至少能说"我不要了"。\n\n这部手机，是林远的。`
+      }
+    ];
+
+    // 三条线索元数据
+    const tracks = {
+      yuan:  { name: "林远", color: "#c99044", desc: "被谎言绑架的那个" },
+      ruo:   { name: "苏若", color: "#b07a7a", desc: "把工牌放下的那个" },
+      liang: { name: "周亮", color: "#6b9a78", desc: "说了'不想去'的那个" },
+      final: { name: "羡慕之环", color: "#e2a85a", desc: "三个人的最后一块拼图" }
+    };
+
+    const evidenceLabels = {
+      C1: `聊天：妈妈 —"不要跟任何人说"`,
+      C2: `聊天：亮亮 —"别像我"`,
+      C3: `转发截图：大姨 —"你要珍惜"`,
+      C4: `聊天：一家人群 — 斯坦福放假早`,
+      C5: `转发截图：学姐 —"第12次"`,
+      P1: `保存照片：春节全家福`,
+      P2: `林远截图：成绩单（凌晨3点）`,
+      P3: `林远拍摄：周亮的房间（明信片）`,
+      S1: `朋友圈截图：三姨 — 斯坦福`,
+      S2: `朋友圈截图：三姨 —"从不要家里钱"`,
+      B1: `苏若发来的收入截图：无三姨转账`,
+      B2: `账单：林远国内卡转800（余额1203）`,
+      B3: `账单：林远美国餐厅打工 $387`,
+      B4: `账单：林远机票 $880（≈两个月工资）`,
+      N1: `截图：苏若辞职草稿（第12次）`,
+      N2: `照片文字：周亮"我不想去美国"`,
+      N3: `备忘录：给自己`,
+    };
+
+    // ===== STATE =====
+    const state = {
+      collected: new Set(),
+      viewed: new Set(),
+      currentPuzzle: 0,
+      currentTrack: "yuan",  // 当前线索（yuan/ruo/liang/final）
+      solved: new Set(),
+      puzzleSelected: new Set(),
+      wrongAttempts: {},  // { [puzzleIdx]: count }
+    };
+    const STORAGE_KEY = "lbv3-perspective-progress";
+
+    const $ = id => document.getElementById(id);
+    const stage = $("stage");
+    const toast = $("toast");
+    const puzzleOverlay = $("puzzleOverlay");
+    const puzzleTrigger = $("puzzleTrigger");
+    const detailModal = $("detailModal");
+    const TOTAL_EVIDENCE = Object.keys(evidenceLabels).length;
+    const boardLensCopy = {
+      timeline: "按时间看：这是一部手机里的碎片。朋友圈先把正面摆出来，截图、账单和照片慢慢露出背面。",
+      people: "按人物看：林远有自己的记录；苏若留下的是发来的截图；周亮留下的是林远拍到的痕迹。",
+      lie: "按谎言看：公开说法越漂亮，背后的代价越重。找出哪些证据在反驳朋友圈和家族群。",
+      envy: "按羡慕看：这不是谁赢谁输，而是林远手机里保存下来的三条没说出口的羡慕。"
+    };
+
+    function showScene(id) {
+      document.querySelectorAll(".scene").forEach(s => s.classList.remove("active"));
+      $(id).classList.add("active");
+    }
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(showToast.t);
+      showToast.t = setTimeout(() => toast.classList.remove("show"), 3000);
+    }
+
+    function collect(id) {
+      if (state.collected.has(id)) return;
+      state.collected.add(id);
+      const total = state.collected.size;
+      if (total === 1) {
+        showToast(`已收集到证据池。去右侧黑板，挑 3 条提交回答问题。`);
+      } else if (total <= 3) {
+        showToast(`证据已收集：${evidenceLabels[id]} · 右侧黑板挑 3 条提交`);
+      } else {
+        showToast(`证据已收集：${evidenceLabels[id]}`);
+      }
+      updateProgress();
+      updateBoardStats();
+      renderPuzzle(getCurrentPuzzleIndex(), true);
+      checkPuzzleUnlock();
+      save();
+    }
+
+    function markViewed(id) {
+      state.viewed.add(id);
+      save();
+    }
+
+    function checkPuzzleUnlock() {
+      if (state.collected.size >= 5 && state.solved.size < puzzles.length) {
+        puzzleTrigger.classList.add("show");
+      }
+    }
+
+    function updateProgress() {
+      const bar = $("topbarProgress");
+      bar.innerHTML = "";
+      const litCount = state.solved.size;
+      for (let i = 0; i < puzzles.length; i++) {
+        const dot = document.createElement("span");
+        dot.className = "progress-dot" + (i < litCount ? " solved" : "");
+        bar.appendChild(dot);
+      }
+    }
+
+    function updateBoardStats() {
+      $("collectedCount").textContent = `${state.collected.size}/${TOTAL_EVIDENCE}`;
+      $("solvedCount").textContent = `${state.solved.size}/${puzzles.length}`;
+      const p = puzzles[getCurrentPuzzleIndex()] || puzzles[puzzles.length - 1];
+      $("currentFocus").textContent = p && p.isFinal ? "羡慕之环" : getFocusName(p && p.id);
+
+      // 更新主线进度
+      const percent = Math.round((state.solved.size / puzzles.length) * 100);
+      $("mainlinePercent").textContent = `${percent}%`;
+      $("mainlineBarFill").style.width = `${percent}%`;
+      const mainline = document.querySelector(".mainline-progress");
+      if (mainline) {
+        mainline.classList.toggle("complete", percent === 100);
+      }
+
+      // 主线问题随进度演化
+      const mq = $("mainlineQuestion");
+      if (mq) {
+        const solvedNonFinal = puzzles.filter((p, i) => p.track !== "final" && state.solved.has(i)).length;
+        if (state.solved.size === 0) {
+          mq.textContent = "这部手机是谁的？三个人各自隐瞒了什么？";
+        } else if (solvedNonFinal < 4) {
+          mq.textContent = `已经看到一些背面了。继续翻——他们各自还在替谁圆谎？`;
+        } else if (!state.solved.has(puzzles.findIndex(p => p.isFinal))) {
+          mq.textContent = "三个人的背面都拼出来了。最后一块——谁，在羡慕谁？";
+        } else {
+          mq.textContent = "你已经看见了。这部手机，是林远的。";
+        }
+      }
+    }
+
+    function getFocusName(id) {
+      return ({ Q1: "林远", Q2: "林远", Q3: "苏若", Q4: "周亮", Q5: "终局" })[id] || "线索";
+    }
+
+    function save() {
+      try {
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
+          collected: [...state.collected],
+          viewed: [...state.viewed],
+          solved: [...state.solved],
+          wrongAttempts: state.wrongAttempts,
+        }));
+      } catch(e) {}
+    }
+
+    function load() {
+      try {
+        const d = JSON.parse(sessionStorage.getItem(STORAGE_KEY));
+        if (!d) return;
+        (d.collected || []).forEach(id => state.collected.add(id));
+        (d.viewed || []).forEach(id => state.viewed.add(id));
+        (d.solved || []).forEach(i => state.solved.add(i));
+        state.wrongAttempts = d.wrongAttempts || {};
+      } catch(e) {}
+    }
+
+    // ===== 声音：低频氛围 + 轻点击反馈 =====
+    const audioState = {
+      ctx: null,
+      master: null,
+      ambient: [],
+      noise: null,
+      noiseGain: null,
+      muted: true,
+      ready: false,
+    };
+
+    function ensureAudio() {
+      if (audioState.ctx) return audioState.ctx;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+
+      const ctx = new AudioCtx();
+      const master = ctx.createGain();
+      master.gain.value = 0;
+      master.connect(ctx.destination);
+      audioState.ctx = ctx;
+      audioState.master = master;
+
+      const padFilter = ctx.createBiquadFilter();
+      padFilter.type = "lowpass";
+      padFilter.frequency.value = 620;
+      padFilter.Q.value = .7;
+      padFilter.connect(master);
+
+      [
+        { type: "sine", freq: 82.41, gain: .035 },
+        { type: "triangle", freq: 123.47, gain: .018 },
+        { type: "sine", freq: 164.81, gain: .012 },
+      ].forEach((voice, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const lfo = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        osc.type = voice.type;
+        osc.frequency.value = voice.freq;
+        gain.gain.value = voice.gain;
+        lfo.frequency.value = .035 + idx * .017;
+        lfoGain.gain.value = voice.gain * .35;
+        lfo.connect(lfoGain);
+        lfoGain.connect(gain.gain);
+        osc.connect(gain);
+        gain.connect(padFilter);
+        osc.start();
+        lfo.start();
+        audioState.ambient.push({ osc, gain, lfo });
+      });
+
+      const bufferSize = ctx.sampleRate * 2;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * .28;
+      }
+      const noise = ctx.createBufferSource();
+      const noiseFilter = ctx.createBiquadFilter();
+      const noiseGain = ctx.createGain();
+      noise.buffer = buffer;
+      noise.loop = true;
+      noiseFilter.type = "bandpass";
+      noiseFilter.frequency.value = 980;
+      noiseFilter.Q.value = .45;
+      noiseGain.gain.value = .012;
+      noise.connect(noiseFilter);
+      noiseFilter.connect(noiseGain);
+      noiseGain.connect(master);
+      noise.start();
+      audioState.noise = noise;
+      audioState.noiseGain = noiseGain;
+      audioState.ready = true;
+      return ctx;
+    }
+
+    function setSoundMuted(muted) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      if (ctx.state === "suspended") ctx.resume();
+      audioState.muted = muted;
+      const now = ctx.currentTime;
+      audioState.master.gain.cancelScheduledValues(now);
+      audioState.master.gain.setTargetAtTime(muted ? 0 : .55, now, muted ? .08 : .45);
+      const btn = $("soundToggle");
+      btn.classList.toggle("is-muted", muted);
+      btn.textContent = muted ? "♪" : "♫";
+      btn.setAttribute("aria-label", muted ? "开启背景音" : "关闭背景音");
+    }
+
+    function playTap(kind = "tap") {
+      if (audioState.muted || !audioState.ctx) return;
+      const ctx = audioState.ctx;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+      const now = ctx.currentTime;
+      const freq = kind === "collect" ? 820 : kind === "success" ? 1040 : 520;
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * .58, now + .12);
+      filter.type = "lowpass";
+      filter.frequency.value = 1800;
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(kind === "success" ? .08 : .045, now + .012);
+      gain.gain.exponentialRampToValueAtTime(.001, now + .16);
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioState.master);
+      osc.start(now);
+      osc.stop(now + .18);
+    }
+
+    // ===== 场景切换 =====
+    $("enterBtn").addEventListener("click", () => {
+      setSoundMuted(false);
+      playTap("success");
+      showScene("sceneTransition");
+      setTimeout(() => {
+        showScene("scenePhone");
+      }, 1500);
+    });
+
+    $("soundToggle").addEventListener("click", () => {
+      setSoundMuted(!audioState.muted);
+      playTap("tap");
+    });
+
+    // ===== Tab 切换 =====
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        playTap("tap");
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-page").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        $(`page-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    // ===== 渲染：聊天 =====
+    function renderChats() {
+      const page = $("page-chat");
+      const list = document.createElement("div");
+      list.className = "chat-list";
+
+      chats.forEach(chat => {
+        const thread = document.createElement("div");
+        thread.className = "chat-thread" + (state.viewed.has(chat.id) ? " read" : "");
+        const avatarInner = chat.avatarImg
+          ? `<img src="${chat.avatarImg}" alt="${chat.name}">`
+          : chat.avatar;
+        thread.innerHTML = `
+          <div class="chat-avatar">${avatarInner}</div>
+          <div class="chat-thread-main">
+            <div class="chat-thread-header">
+              <span class="chat-thread-name">${chat.name}</span>
+              <span class="chat-thread-time">${chat.time}</span>
+            </div>
+            <div class="chat-thread-preview">${chat.preview}</div>
+          </div>
+        `;
+        thread.addEventListener("click", () => openChat(chat, thread));
+        list.appendChild(thread);
+      });
+
+      page.appendChild(list);
+    }
+
+    function openChat(chat, threadEl) {
+      markViewed(chat.id);
+      threadEl.classList.add("read");
+
+      $("detailTitle").textContent = chat.name;
+      const body = $("detailBody");
+      body.innerHTML = "";
+
+      const msgs = document.createElement("div");
+      msgs.className = "chat-messages";
+      chat.messages.forEach(m => {
+        const div = document.createElement("div");
+        div.className = `msg ${m.from}` + (m.kind === "screenshot" ? " screenshot-msg" : "");
+        let html = "";
+        if (m.from === "other" && m.sender) html += `<span class="msg-sender">${m.sender}</span>`;
+        html += m.kind === "screenshot" ? renderForwardedShot(m) : m.text;
+        div.innerHTML = html;
+        msgs.appendChild(div);
+      });
+      body.appendChild(msgs);
+
+      const tag = document.createElement("button");
+      tag.className = "evidence-tag" + (state.collected.has(chat.id) ? " collected" : "");
+      tag.textContent = state.collected.has(chat.id) ? "✓ 已收集" : "📌 收集为证据";
+      tag.addEventListener("click", () => { collect(chat.id); playTap("collect"); tag.textContent = "✓ 已收集"; tag.classList.add("collected"); });
+      body.appendChild(tag);
+
+      detailModal.classList.add("open");
+    }
+
+    function renderForwardedShot(message) {
+      const lines = (message.shot || []).map(line => `
+        <div class="shot-line ${line.side === "self" ? "self" : "other"}">
+          <div class="shot-avatar">${line.avatar}</div>
+          <div class="shot-bubble">${line.text}</div>
+        </div>
+      `).join("");
+      return `
+        <div class="forwarded-shot">
+          <div class="forwarded-shot-bar">${message.shotTitle || "聊天截图"}</div>
+          <div class="forwarded-shot-body">${lines}</div>
+        </div>
+      `;
+    }
+
+    // ===== 渲染：相册（含 2 张朋友圈）=====
+    function renderAlbum() {
+      const page = $("page-album");
+      const grid = document.createElement("div");
+      grid.className = "album-grid";
+
+      photos.forEach(photo => {
+        const item = document.createElement("div");
+        item.className = "album-item" + (state.viewed.has(photo.id) ? " viewed" : "");
+        item.innerHTML = `
+          <img class="album-thumb" src="${photo.img}" alt="${photo.title}" loading="lazy">
+          <div class="album-meta">${photo.meta}</div>
+        `;
+        item.addEventListener("click", () => openPhoto(photo, item));
+        grid.appendChild(item);
+      });
+
+      // S1 朋友圈一
+      const s1 = document.createElement("div");
+      s1.className = "album-item" + (state.viewed.has("S1") ? " viewed" : "");
+      s1.innerHTML = `
+        <img class="album-thumb" src="${moments.thumbImg}" alt="${moments.title}" loading="lazy">
+        <span class="album-moment-badge">朋友圈</span>
+        <div class="album-meta">${moments.meta}</div>
+      `;
+      s1.addEventListener("click", () => openMomentDetail(s1, "S1"));
+      grid.appendChild(s1);
+
+      // S2 朋友圈二
+      const s2 = document.createElement("div");
+      s2.className = "album-item" + (state.viewed.has("S2") ? " viewed" : "");
+      s2.innerHTML = `
+        <img class="album-thumb" src="${momentS2.thumbImg}" alt="${momentS2.title}" loading="lazy">
+        <span class="album-moment-badge">朋友圈</span>
+        <div class="album-meta">${momentS2.meta}</div>
+      `;
+      s2.addEventListener("click", () => openMomentDetail(s2, "S2"));
+      grid.appendChild(s2);
+
+      page.appendChild(grid);
+    }
+
+    function openPhoto(photo, itemEl) {
+      markViewed(photo.id);
+      itemEl.classList.add("viewed");
+
+      $("detailTitle").textContent = photo.title;
+      const body = $("detailBody");
+      body.innerHTML = "";
+
+      const img = document.createElement("img");
+      img.className = "photo-full";
+      img.src = photo.img;
+      body.appendChild(img);
+
+      const meta = document.createElement("p");
+      meta.className = "bill-detail-text";
+      meta.style.marginTop = "12px";
+      meta.textContent = photo.meta;
+      body.appendChild(meta);
+
+      const desc = document.createElement("p");
+      desc.className = "memo-body";
+      desc.style.marginTop = "12px";
+      desc.textContent = photo.desc;
+      body.appendChild(desc);
+
+      const tag = document.createElement("button");
+      tag.className = "evidence-tag" + (state.collected.has(photo.id) ? " collected" : "");
+      tag.textContent = state.collected.has(photo.id) ? "✓ 已收集" : "📌 收集为证据";
+      tag.addEventListener("click", () => { collect(photo.id); playTap("collect"); tag.textContent = "✓ 已收集"; tag.classList.add("collected"); });
+      body.appendChild(tag);
+
+      detailModal.classList.add("open");
+    }
+
+    function openMomentDetail(itemEl, momentId) {
+      markViewed(momentId);
+      itemEl.classList.add("viewed");
+
+      const isS2 = momentId === "S2";
+      $("detailTitle").textContent = isS2 ? "三姨的朋友圈（二）" : "三姨的朋友圈";
+      const body = $("detailBody");
+      body.innerHTML = "";
+
+      const post = document.createElement("div");
+      post.className = "moment-post";
+
+      if (isS2) {
+        post.innerHTML = `
+          <div class="moment-author">
+            <div class="moment-avatar">三</div>
+            <span class="moment-name">三姨</span>
+          </div>
+          <div class="moment-text">我家远远从来不要家里一分钱，奖学金都够花，还在学校打工挣零花，从小就这么独立懂事👍 比起那些花着家里钱还不知足的，真的省心。</div>
+          <div class="moment-stats">68 赞 · 9 评论</div>
+          <div class="moment-comments">
+            <div class="comment"><span class="comment-name">张姐</span>：哇 真懂事！现在的年轻人很少了</div>
+            <div class="comment"><span class="comment-name">王阿姨</span>：你家教育真的好</div>
+            <div class="comment"><span class="comment-name">刘叔</span>：一定是基因好！</div>
+            <div class="comment"><span class="comment-reply">→ 三姨回复</span>：哪里哪里 主要是孩子自己努力😊</div>
+          </div>
+        `;
+      } else {
+        post.innerHTML = `
+          <div class="moment-author">
+            <div class="moment-avatar">三</div>
+            <span class="moment-name">三姨</span>
+          </div>
+          <div class="moment-text">年夜饭🧧 我们家远远从斯坦福放假回来啦！全家人的骄傲！新的一年大家都要棒棒的💪</div>
+          <img class="moment-image" src="${moments.postImg}" alt="全家福">
+          <div class="moment-stats">47 赞 · 12 评论</div>
+          <div class="moment-comments">
+            <div class="comment"><span class="comment-name">张太太</span>：远远真优秀！以后回来发展还是留美国啊</div>
+            <div class="comment"><span class="comment-reply">→ 三姨回复</span>：看他自己咯 选择多的是😊</div>
+            <div class="comment"><span class="comment-name">刘叔</span>：了不起！斯坦福！</div>
+            <div class="comment-collapsed" id="collapsedCmt">展开1条被折叠的评论</div>
+            <div class="comment comment-hidden" id="hiddenCmt">
+              <div><span class="comment-name">林远</span>：妈</div>
+              <div><span class="comment-reply">→ 三姨回复</span>：？</div>
+              <div style="color:rgba(232,213,176,.3);font-size:11px;margin-top:4px;">没有后续了</div>
+            </div>
+          </div>
+        `;
+      }
+      body.appendChild(post);
+
+      if (!isS2) {
+        const cmt = post.querySelector("#collapsedCmt");
+        cmt && cmt.addEventListener("click", () => {
+          cmt.style.display = "none";
+          post.querySelector("#hiddenCmt").classList.remove("comment-hidden");
+        });
+      }
+
+      const tag = document.createElement("button");
+      tag.className = "evidence-tag" + (state.collected.has(momentId) ? " collected" : "");
+      tag.textContent = state.collected.has(momentId) ? "✓ 已收集" : "📌 收集为证据";
+      tag.addEventListener("click", () => { collect(momentId); playTap("collect"); tag.textContent = "✓ 已收集"; tag.classList.add("collected"); });
+      body.appendChild(tag);
+
+      detailModal.classList.add("open");
+    }
+
+    // ===== 渲染：账单 =====
+    function renderBills() {
+      const page = $("page-bill");
+      const list = document.createElement("div");
+      list.className = "bill-list";
+
+      bills.forEach(bill => {
+        const card = document.createElement("div");
+        card.className = "bill-card" + (state.viewed.has(bill.id) ? " viewed" : "");
+        card.innerHTML = `
+          <div class="bill-type">${bill.type}</div>
+          <div class="bill-amount ${bill.cls}">${bill.amount}</div>
+          ${bill.img ? `<img class="bill-shot" src="${bill.img}" alt="${bill.type}" loading="lazy">` : ""}
+          <div class="bill-detail-text">${bill.detail.replace(/\n/g, "<br>")}</div>
+          ${bill.balance ? `<div class="bill-balance">${bill.balance.replace(/\n/g, "<br>")}</div>` : ""}
+        `;
+        card.addEventListener("click", () => {
+          markViewed(bill.id);
+          card.classList.add("viewed");
+          if (!state.collected.has(bill.id)) {
+            collect(bill.id);
+            playTap("collect");
+          } else {
+            playTap("tap");
+          }
+        });
+        list.appendChild(card);
+      });
+
+      page.appendChild(list);
+    }
+
+    // ===== 渲染：备忘录 =====
+    function renderMemos() {
+      const page = $("page-memo");
+      const list = document.createElement("div");
+      list.className = "memo-list";
+
+      memos.forEach(memo => {
+        const card = document.createElement("div");
+        card.className = "memo-card" + (state.viewed.has(memo.id) ? " viewed" : "");
+        card.innerHTML = `
+          <div class="memo-title">${memo.title}</div>
+          <div class="memo-preview">${memo.preview}</div>
+        `;
+        card.addEventListener("click", () => openMemo(memo, card));
+        list.appendChild(card);
+      });
+
+      page.appendChild(list);
+    }
+
+    function openMemo(memo, cardEl) {
+      markViewed(memo.id);
+      cardEl.classList.add("viewed");
+
+      $("detailTitle").textContent = memo.title;
+      const body = $("detailBody");
+      body.innerHTML = "";
+
+      if (memo.img) {
+        const img = document.createElement("img");
+        img.className = "memo-shot";
+        img.src = memo.img;
+        img.alt = memo.title;
+        body.appendChild(img);
+      }
+
+      const content = document.createElement("div");
+      content.className = "memo-body";
+      memo.body.forEach(line => {
+        const p = document.createElement("div");
+        if (line.style === "deleted") p.className = "memo-deleted";
+        else if (line.style === "small") p.className = "memo-small";
+        p.textContent = line.text || " ";
+        content.appendChild(p);
+      });
+      body.appendChild(content);
+
+      const tag = document.createElement("button");
+      tag.className = "evidence-tag" + (state.collected.has(memo.id) ? " collected" : "");
+      tag.textContent = state.collected.has(memo.id) ? "✓ 已收集" : "📌 收集为证据";
+      tag.addEventListener("click", () => { collect(memo.id); playTap("collect"); tag.textContent = "✓ 已收集"; tag.classList.add("collected"); });
+      body.appendChild(tag);
+
+      detailModal.classList.add("open");
+    }
+
+    // ===== 推理黑板 =====
+    function getCurrentPuzzleIndex() {
+      // 找当前线索下第一个未解的题
+      const track = state.currentTrack;
+      const trackIndices = puzzles
+        .map((p, i) => ({ p, i }))
+        .filter(({ p }) => p.track === track);
+
+      // 该线索下未解的题
+      const firstUnsolved = trackIndices.find(({ i }) => !state.solved.has(i));
+      if (firstUnsolved) return firstUnsolved.i;
+
+      // 该线索全部解完，返回最后一题（用于展示已解结果）
+      if (trackIndices.length > 0) return trackIndices[trackIndices.length - 1].i;
+
+      // fallback
+      return 0;
+    }
+
+    function isFinalUnlocked() {
+      // 前 4 题（非 final）全部解完才解锁终局
+      return puzzles
+        .filter(p => p.track !== "final")
+        .every((p, i, arr) => state.solved.has(puzzles.indexOf(p)));
+    }
+
+    function switchTrack(track) {
+      if (track === "final" && !isFinalUnlocked()) {
+        showToast("还有线索没还原完。先把三个人各自的背面拼出来。");
+        return;
+      }
+      state.currentTrack = track;
+      updateTrackHighlight();
+      renderPuzzle(getCurrentPuzzleIndex());
+    }
+
+    function updateTrackHighlight() {
+      document.querySelectorAll(".board-photo").forEach(el => {
+        el.classList.toggle("active", el.dataset.track === state.currentTrack);
+      });
+      const ringEntry = document.querySelector(".ring-entry");
+      if (ringEntry) {
+        ringEntry.classList.toggle("active", state.currentTrack === "final");
+      }
+      $("currentFocus").textContent = tracks[state.currentTrack].name;
+    }
+
+    function updateRingEntry() {
+      const ringEntry = document.querySelector(".ring-entry");
+      if (!ringEntry) return;
+      const unlocked = isFinalUnlocked();
+      ringEntry.classList.toggle("locked", !unlocked);
+    }
+
+    function renderBoardLens(lens = "timeline") {
+      $("boardLens").textContent = boardLensCopy[lens];
+    }
+
+    function renderPuzzleNav(currentIdx) {
+      const wrap = $("puzzleNavDots");
+      if (!wrap) return;
+      wrap.innerHTML = "";
+      const finalUnlocked = isFinalUnlocked();
+      puzzles.forEach((p, i) => {
+        const dot = document.createElement("button");
+        const isFinal = !!p.isFinal;
+        const locked = isFinal && !finalUnlocked;
+        dot.type = "button";
+        dot.className = "puzzle-nav-dot";
+        if (isFinal) dot.classList.add("final");
+        if (state.solved.has(i)) dot.classList.add("solved");
+        if (i === currentIdx) dot.classList.add("current");
+        if (locked) dot.classList.add("locked");
+        dot.textContent = isFinal ? "" : String(i + 1);
+        dot.title = locked
+          ? "解开前四题后解锁"
+          : (state.solved.has(i) ? `已还原 · ${p.question || ""}` : (p.question || ""));
+        if (!locked) {
+          dot.addEventListener("click", () => {
+            if (i === state.currentPuzzle) return;
+            // 跳转到该题对应的人物线索
+            state.currentTrack = p.track;
+            updateTrackHighlight();
+            renderPuzzle(i);
+          });
+        }
+        wrap.appendChild(dot);
+      });
+    }
+
+    function renderPuzzle(idx, keepSelection = false) {
+      const p = puzzles[idx];
+      if (!keepSelection) state.puzzleSelected = new Set();
+      state.currentPuzzle = idx;
+      updateBoardStats();
+
+      renderPuzzleNav(idx);
+      $("puzzleQuestion").textContent = p.question;
+
+      // 更新证据提示
+      const hint = $("puzzleSlotHint");
+      if (hint) {
+        if (p.isFinal) {
+          hint.style.display = "none";
+        } else {
+          hint.style.display = "";
+          hint.innerHTML = `需要 ${p.slots} 条证据 · 已选 <span id="slotsFilledCount">0</span>/${p.slots}`;
+        }
+      }
+      $("puzzleResult").classList.toggle("show", state.solved.has(idx));
+      $("puzzleResultText").innerHTML = state.solved.has(idx) ? formatResult(p.result) : "";
+      if (p.isFinal) {
+        $("puzzleSubmit").textContent = state.solved.has(idx) ? "结束" : "看见";
+        $("puzzleClose").textContent = "回看";
+      } else if (state.solved.has(idx)) {
+        $("puzzleSubmit").textContent = idx === puzzles.length - 2 ? "进入终局" : "下一问";
+        $("puzzleClose").textContent = "清空";
+      } else {
+        $("puzzleSubmit").textContent = "提交";
+        $("puzzleClose").textContent = "清空";
+      }
+
+      const slots = $("puzzleSlots");
+      slots.innerHTML = "";
+      slots.className = "puzzle-slots";
+      if (p.isFinal) {
+        slots.classList.add("final-ring");
+        slots.innerHTML = `
+          <div class="envy-ring" aria-label="羡慕之环">
+            <div class="ring-person ly">林远<span>被羡慕，也在羡慕</span></div>
+            <div class="ring-person sr">苏若<span>想要说不要</span></div>
+            <div class="ring-person zl">周亮<span>把想要藏起来</span></div>
+            <div class="ring-line a"><span class="ring-arrow"></span></div>
+            <div class="ring-line b"><span class="ring-arrow"></span></div>
+            <div class="ring-line c"><span class="ring-arrow"></span></div>
+          </div>
+        `;
+      } else {
+        for (let i = 0; i < p.slots; i++) {
+          const slot = document.createElement("div");
+          slot.className = "puzzle-slot empty";
+          slot.textContent = "";
+          slot.dataset.slotIdx = i;
+          slots.appendChild(slot);
+        }
+      }
+
+      const pool = $("puzzlePool");
+      pool.innerHTML = "";
+      if (p.isFinal) {
+        pool.innerHTML = `
+          <div class="puzzle-ev-item selected" style="grid-column:1/-1;">
+            <div class="puzzle-ev-label">终局</div>
+            周亮羡慕林远，苏若羡慕林远，林远羡慕苏若。点"看见"，完成最后一块拼图。
+          </div>
+        `;
+      } else {
+        const available = [...state.collected].filter(id => evidenceLabels[id]);
+        available.forEach(id => {
+          const item = document.createElement("div");
+          const alreadyUsed = puzzles.some((question, questionIdx) => state.solved.has(questionIdx) && question.needed.includes(id));
+          item.className = "puzzle-ev-item" + (state.puzzleSelected.has(id) ? " selected" : "") + (alreadyUsed ? " used" : "");
+          item.dataset.evidenceId = id;
+          item.innerHTML = `<div class="puzzle-ev-label">${id}</div>${evidenceLabels[id]}`;
+          item.addEventListener("click", () => togglePuzzleEvidence(id, item, idx));
+          pool.appendChild(item);
+        });
+      }
+      updatePuzzleSlots();
+      renderHintBtn(idx);
+    }
+
+    function renderHintBtn(idx) {
+      const p = puzzles[idx];
+      if (!hintBtn || !answerBox) return;
+
+      if (p.isFinal || state.solved.has(idx)) {
+        hintBtn.style.display = "none";
+        answerBox.classList.remove("open");
+        hintOpen = false;
+        return;
+      }
+
+      hintBtn.style.display = "flex";
+      hintOpen = false;
+      answerBox.classList.remove("open");
+      $("puzzleHintBtnLabel").textContent = "不知道答案？点击查看正确证据";
+
+      const ids = p.needed || [];
+      $("puzzleAnswerIds").innerHTML = ids.map(id =>
+        `<span class="puzzle-answer-id">${id}</span>`
+      ).join("");
+      $("puzzleAnswerText").innerHTML = ids.map(id =>
+        `<span style="color:rgba(232,213,176,.5);font-size:11px;">${id}：</span>${evidenceLabels[id] || id}<br>`
+      ).join("");
+    }
+
+    function formatResult(text) {
+      return text.replace(/\n\n/g, "<br><br>").replace(/\n/g, "<br>");
+    }
+
+    function togglePuzzleEvidence(id, el, puzzleIdx) {
+      const p = puzzles[puzzleIdx];
+      if (p.isFinal || state.solved.has(puzzleIdx)) return;
+      if (state.puzzleSelected.has(id)) {
+        state.puzzleSelected.delete(id);
+        el.classList.remove("selected");
+      } else {
+        if (state.puzzleSelected.size >= p.slots) {
+          showToast(`已选满 ${p.slots} 条。点 ✕ 删一条再选。`);
+          return;
+        }
+        state.puzzleSelected.add(id);
+        el.classList.add("selected");
+      }
+      updatePuzzleSlots();
+    }
+
+    function removeFromSlot(slotIdx, puzzleIdx) {
+      const p = puzzles[puzzleIdx];
+      if (p.isFinal || state.solved.has(puzzleIdx)) return;
+      const selected = [...state.puzzleSelected];
+      const idToRemove = selected[slotIdx];
+      if (!idToRemove) return;
+      state.puzzleSelected.delete(idToRemove);
+      // 同步证据池里的选中态
+      const poolItem = document.querySelector(`.puzzle-ev-item[data-evidence-id="${idToRemove}"]`);
+      if (poolItem) poolItem.classList.remove("selected");
+      updatePuzzleSlots();
+    }
+
+    function updatePuzzleSlots() {
+      const slots = $("puzzleSlots").children;
+      const selected = [...state.puzzleSelected];
+      const puzzleIdx = state.currentPuzzle;
+      const p = puzzles[puzzleIdx];
+      const locked = p && (p.isFinal || state.solved.has(puzzleIdx));
+      $("puzzleSlots").classList.toggle("has-selection", selected.length > 0);
+
+      // 同步证据计数提示
+      const countEl = $("slotsFilledCount");
+      if (countEl) countEl.textContent = selected.length;
+      const hint = $("puzzleSlotHint");
+      if (hint && p && !p.isFinal) {
+        hint.classList.toggle("full", selected.length === p.slots);
+      }
+
+      for (let i = 0; i < slots.length; i++) {
+        if (!slots[i].classList.contains("puzzle-slot")) continue;
+        if (i < selected.length) {
+          const id = selected[i];
+          slots[i].className = "puzzle-slot filled";
+          slots[i].innerHTML = `
+            <span class="puzzle-slot-code">${id}</span>
+            <span class="puzzle-slot-text">${evidenceLabels[id] || id}</span>
+          `;
+          if (!locked) {
+            const removeBtn = document.createElement("button");
+            removeBtn.className = "puzzle-slot-remove";
+            removeBtn.type = "button";
+            removeBtn.textContent = "✕";
+            removeBtn.setAttribute("aria-label", "删除该证据");
+            removeBtn.addEventListener("click", e => {
+              e.stopPropagation();
+              removeFromSlot(i, puzzleIdx);
+            });
+            slots[i].appendChild(removeBtn);
+          }
+        } else {
+          slots[i].className = "puzzle-slot empty";
+          slots[i].textContent = "";
+        }
+      }
+    }
+
+    function submitPuzzle() {
+      const idx = state.currentPuzzle;
+      const p = puzzles[idx];
+
+      if (state.solved.has(idx) && idx < puzzles.length - 1) {
+        renderPuzzle(getCurrentPuzzleIndex());
+        return;
+      }
+
+      if (p.isFinal) {
+        if ($("puzzleResult").classList.contains("show")) {
+          goEnding();
+          return;
+        }
+        state.solved.add(idx);
+        $("puzzleResultText").innerHTML = formatResult(p.result);
+        $("puzzleResult").classList.add("show");
+        $("puzzleSubmit").textContent = "结束";
+        updateProgress();
+        updateBoardStats();
+        save();
+        return;
+      }
+
+      const selected = [...state.puzzleSelected];
+      if (selected.length < p.slots) {
+        showToast("还需要更多证据。");
+        return;
+      }
+      const needed = new Set(p.needed);
+      const correct = selected.every(id => needed.has(id)) && selected.length === needed.size;
+
+      if (correct) {
+        playTap("success");
+        state.solved.add(idx);
+        delete state.wrongAttempts[idx];
+        $("puzzleResultText").innerHTML = formatResult(p.result);
+        $("puzzleResult").classList.add("show");
+        $("puzzleSubmit").textContent = idx === puzzles.length - 2 ? "进入终局" : "下一问";
+        renderPuzzleNav(idx);
+        updateProgress();
+        updateBoardStats();
+        updateRingEntry();
+        save();
+      } else {
+        playTap("tap");
+        const n = (state.wrongAttempts[idx] || 0) + 1;
+        state.wrongAttempts[idx] = n;
+        if (n === 1) {
+          showToast("这些证据拼在一起还不太对。再想想？");
+        } else if (n === 2 && p.hints && p.hints[0]) {
+          showToast(`换个角度：${p.hints[0]}`);
+        } else if (p.hints && p.hints[1]) {
+          showToast(`给你个起点——${p.hints[1]}`);
+        } else {
+          showToast("再换一组试试。");
+        }
+        save();
+      }
+    }
+
+    // ===== 查看答案按钮 =====
+    const hintBtn = $("puzzleHintBtn");
+    const answerBox = $("puzzleAnswerBox");
+    let hintOpen = false;
+      const p = puzzles[idx];
+      if (!hintBtn || !answerBox) return;
+
+      // 终局题不显示答案按钮（它没有 needed 证据列表）
+      if (p.isFinal || state.solved.has(idx)) {
+        hintBtn.style.display = "none";
+        answerBox.classList.remove("open");
+        hintOpen = false;
+        return;
+      }
+
+      hintBtn.style.display = "flex";
+      hintOpen = false;
+      answerBox.classList.remove("open");
+      $("puzzleHintBtnLabel").textContent = "不知道答案？点击查看正确证据";
+
+      // 填充答案内容
+      const ids = p.needed || [];
+      $("puzzleAnswerIds").innerHTML = ids.map(id =>
+        `<span class="puzzle-answer-id">${id}</span>`
+      ).join("");
+      $("puzzleAnswerText").innerHTML = ids.map(id =>
+        `<span style="color:rgba(232,213,176,.5);font-size:11px;">${id}：</span>${evidenceLabels[id] || id}<br>`
+      ).join("");
+    }
+
+    hintBtn.addEventListener("click", () => {
+      hintOpen = !hintOpen;
+      answerBox.classList.toggle("open", hintOpen);
+      $("puzzleHintBtnLabel").textContent = hintOpen ? "收起答案" : "不知道答案？点击查看正确证据";
+    });
+
+    $("puzzleSubmit").addEventListener("click", submitPuzzle);
+    $("puzzleClose").addEventListener("click", () => {
+      state.puzzleSelected = new Set();
+      renderPuzzle(state.currentPuzzle);
+    });
+    puzzleTrigger.addEventListener("click", () => renderPuzzle(getCurrentPuzzleIndex()));
+    document.querySelectorAll(".board-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".board-tab").forEach(tab => tab.classList.remove("active"));
+        btn.classList.add("active");
+        renderBoardLens(btn.dataset.lens);
+      });
+    });
+    $("detailClose").addEventListener("click", () => detailModal.classList.remove("open"));
+
+    function goEnding() {
+      // 先放终局揭示（羡慕之环大图），点击后再进最终结局
+      showScene("sceneReveal");
+      const reveal = $("sceneReveal");
+      const toEnding = () => {
+        reveal.removeEventListener("click", toEnding);
+        showScene("sceneEnding");
+      };
+      // 等揭示动画播完（约 4.5s）才允许点击跳过，避免误触秒跳
+      setTimeout(() => reveal.addEventListener("click", toEnding), 4500);
+    }
+
+    // ===== INIT =====
+    load();
+    renderChats();
+    renderAlbum();
+    renderBills();
+    renderMemos();
+    updateProgress();
+    renderBoardLens();
+
+    // 绑定三人头像 + 羡慕之环入口点击切换线索
+    document.querySelectorAll("[data-track]").forEach(el => {
+      el.addEventListener("click", () => switchTrack(el.dataset.track));
+    });
+
+    // 初始化羡慕之环入口锁定状态
+    updateRingEntry();
+
+    renderPuzzle(getCurrentPuzzleIndex());
+    updateBoardStats();
+    updateTrackHighlight();
+    checkPuzzleUnlock();
+  </script>
+</body>
+</html>
