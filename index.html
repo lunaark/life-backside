@@ -2611,10 +2611,11 @@
     $("enterBtn").addEventListener("click", () => {
       setSoundMuted(false);
       playTap("success");
-      showScene("sceneTransition");
+      $("enterBtn").disabled = true;
+      $("enterBtn").textContent = "进入中…";
       setTimeout(() => {
         showScene("scenePhone");
-      }, 1500);
+      }, 400);
     });
 
     $("soundToggle").addEventListener("click", () => {
